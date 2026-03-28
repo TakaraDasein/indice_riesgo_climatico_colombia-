@@ -310,14 +310,27 @@ export default function MapaD3({
       const tipoInfo = TIPOS_RIESGO[riesgoActivo]
       const nivelColor = NIVEL_COLORS_BY_RIESGO[riesgoActivo]?.[nivel] ?? SIN_DATOS_COLOR
 
+      // Para IPM mostrar el porcentaje real (ipm_total) en vez del índice normalizado
+      let displayLabel, displayVal
+      if (riesgoActivo === 'ipm') {
+        displayLabel = 'IPM Real'
+        const ipmReal = props.ipm_total
+        displayVal = (ipmReal !== null && ipmReal !== undefined && !isNaN(Number(ipmReal)))
+          ? `${Number(ipmReal).toFixed(1)}%`
+          : '—'
+      } else {
+        displayLabel = tipoInfo?.label || 'Riesgo'
+        displayVal = (idx !== null && idx !== undefined) ? Number(idx).toFixed(2) : '—'
+      }
+
       tooltip
         .style('opacity', '1')
         .html(`
           <div class="map-tooltip-name">${props.municipio || 'Sin nombre'}</div>
           <div class="map-tooltip-dept">${props.departamento || ''}</div>
           <div class="map-tooltip-row">
-            <span class="map-tooltip-key">${tipoInfo?.label || 'Riesgo'}</span>
-            <span class="map-tooltip-val">${idx !== null && idx !== undefined ? Number(idx).toFixed(2) : '—'}</span>
+            <span class="map-tooltip-key">${displayLabel}</span>
+            <span class="map-tooltip-val">${displayVal}</span>
           </div>
           <div class="map-tooltip-row">
             <span class="map-tooltip-key">Nivel</span>

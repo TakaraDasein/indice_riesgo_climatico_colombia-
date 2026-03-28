@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import {
   Zap, Waves, Mountain, Flame, Sun, Wind, X, Triangle, Users, Thermometer,
-  MapPin, BarChart2, Check, Table2, Download,
+  MapPin, BarChart2, Check, Table2, Download, ChevronDown, ChevronUp,
 } from 'lucide-react'
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis,
@@ -17,6 +17,33 @@ import {
 } from '../utils/riesgoColors'
 
 const ICON_MAP = { Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer }
+
+// ── Sección colapsable ────────────────────────────────────────────────────────
+function SeccionColapsable({ titulo, abierto, onToggle, children, rightSlot }) {
+  return (
+    <div>
+      <button
+        onClick={onToggle}
+        style={{
+          width: '100%',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          background: 'none', border: 'none', cursor: 'pointer',
+          padding: '2px 0 6px',
+          fontFamily: 'var(--font-sans)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className="section-title" style={{ padding: 0, marginBottom: 0 }}>{titulo}</span>
+          {rightSlot}
+        </div>
+        {abierto
+          ? <ChevronUp size={13} color="var(--text-muted)" strokeWidth={1.8} />
+          : <ChevronDown size={13} color="var(--text-muted)" strokeWidth={1.8} />}
+      </button>
+      {abierto && <div>{children}</div>}
+    </div>
+  )
+}
 
 // ── Tooltip personalizado para Recharts ───────────────────────────────────────
 function CustomTooltip({ active, payload, label }) {
@@ -305,7 +332,18 @@ export default function FichaMunicipio({
   const [tabActivo, setTabActivo] = useState('riesgo_compuesto')
   const [serieTemporal, setSerieTemporal] = useState([])
   const [mostrarTabla, setMostrarTabla] = useState(false)
+  const [seccionesAbiertas, setSeccionesAbiertas] = useState({
+    metricas: true,
+    perfil: true,
+    comparacion: false,
+    indices: true,
+    datos: false,
+    serie: false,
+  })
   const isOpen = !!municipio
+
+  const toggleSeccion = (key) =>
+    setSeccionesAbiertas(prev => ({ ...prev, [key]: !prev[key] }))
 
   // Carga serie temporal cuando cambia el municipio
   useEffect(() => {
@@ -511,16 +549,33 @@ export default function FichaMunicipio({
             <div className="ficha-content">
 
               {/* Métricas principales */}
-              <div>
-                <div className="section-title">Métricas</div>
+              <SeccionColapsable
+                titulo="Métricas"
+                abierto={seccionesAbiertas.metricas}
+                onToggle={() => toggleSeccion('metricas')}
+              >
                 <div className="metrics-grid">
                   {/* Índice */}
                   <div className="metric-card" style={{ '--card-accent': tabColor }}>
-                    <div className="metric-card-label">Índice {tabInfo?.label.replace('Riesgo ', '')}</div>
-                    <div className="metric-card-value colored" style={{ '--value-color': tabColor }}>
-                      {tabIdx > 0 ? tabIdx.toFixed(2) : '—'}
-                    </div>
-                    <div className="metric-card-sub">escala 0 – 5</div>
+                    {tabActivo === 'ipm' ? (
+                      <>
+                        <div className="metric-card-label">IPM Real</div>
+                        <div className="metric-card-value colored" style={{ '--value-color': tabColor }}>
+                          {municipio?.ipm_total != null && !isNaN(Number(municipio.ipm_total))
+                            ? `${Number(municipio.ipm_total).toFixed(1)}%`
+                            : '—'}
+                        </div>
+                        <div className="metric-card-sub">Censo 2018 · DANE</div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="metric-card-label">Índice {tabInfo?.label.replace('Riesgo ', '')}</div>
+                        <div className="metric-card-value colored" style={{ '--value-color': tabColor }}>
+                          {tabIdx > 0 ? tabIdx.toFixed(2) : '—'}
+                        </div>
+                        <div className="metric-card-sub">escala 0 – 5</div>
+                      </>
+                    )}
                   </div>
 
                   {/* Total eventos */}
@@ -567,12 +622,15 @@ export default function FichaMunicipio({
                     )}
                   </div>
                 </div>
-              </div>
+              </SeccionColapsable>
 
               {/* Radar de riesgos */}
               {radarData.some(d => d.value > 0) && (
-                <div>
-                  <div className="section-title">Perfil de Riesgos</div>
+                <SeccionColapsable
+                  titulo="Perfil de Riesgos"
+                  abierto={seccionesAbiertas.perfil}
+                  onToggle={() => toggleSeccion('perfil')}
+                >
                   <div className="chart-wrapper">
                     <ResponsiveContainer width="100%" height={220}>
                       <RadarChart data={radarData} margin={{ top: 10, right: 20, bottom: 10, left: 20 }}>
@@ -602,16 +660,18 @@ export default function FichaMunicipio({
                       </RadarChart>
                     </ResponsiveContainer>
                   </div>
-                </div>
+                </SeccionColapsable>
               )}
 
               {/* Radar multi-municipio (comparación) */}
               {multiRadarData && (
-                <div>
-                  <div className="section-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span>Comparación de Perfiles</span>
+                <SeccionColapsable
+                  titulo="Comparación de Perfiles"
+                  abierto={seccionesAbiertas.comparacion}
+                  onToggle={() => toggleSeccion('comparacion')}
+                  rightSlot={
                     <button
-                      onClick={() => onClearComparar && onClearComparar()}
+                      onClick={(e) => { e.stopPropagation(); onClearComparar && onClearComparar() }}
                       style={{
                         background: 'none', border: 'none', cursor: 'pointer',
                         color: 'var(--text-muted)', fontSize: 10, fontFamily: 'var(--font-sans)',
@@ -620,7 +680,8 @@ export default function FichaMunicipio({
                     >
                       Limpiar
                     </button>
-                  </div>
+                  }
+                >
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
                     {compareMusnisAll.map((m, i) => (
                       <span key={m.cod_municipio} style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 4, color: COMPARE_COLORS[i] }}>
@@ -661,13 +722,16 @@ export default function FichaMunicipio({
                       </RadarChart>
                     </ResponsiveContainer>
                   </div>
-                </div>
+                </SeccionColapsable>
               )}
 
               {/* ── Índices por Categoría — tab activo siempre primero y resaltado ── */}
               {barData.some(d => d.value > 0) && (
-                <div>
-                  <div className="section-title">Índices por Categoría</div>
+                <SeccionColapsable
+                  titulo="Índices por Categoría"
+                  abierto={seccionesAbiertas.indices}
+                  onToggle={() => toggleSeccion('indices')}
+                >
                   <div className="hbar-list">
                     {barData.map((item) => (
                       <div
@@ -728,15 +792,16 @@ export default function FichaMunicipio({
                       </div>
                     ))}
                   </div>
-                </div>
+                </SeccionColapsable>
               )}
 
               {/* ── Datos de Origen ── conteos brutos + variables reales ── */}
-              <div>
-                <div className="section-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>Datos de Origen</span>
-                  <span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>UNGRD 2019–2026</span>
-                </div>
+              <SeccionColapsable
+                titulo="Datos de Origen"
+                abierto={seccionesAbiertas.datos}
+                onToggle={() => toggleSeccion('datos')}
+                rightSlot={<span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>UNGRD 2019–2026</span>}
+              >
 
                 {/* Eventos brutos por categoría */}
                 {datosOrigenAmenaza.some(d => d.valor > 0) ? (
@@ -852,19 +917,20 @@ export default function FichaMunicipio({
                     )}
                   </div>
                 )}
-              </div>
+              </SeccionColapsable>
 
               {/* Serie temporal */}
               {serieTemporal.length > 0 && (
-                <div>
-                  <div className="section-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span>Eventos por Año</span>
-                    {deptAvgAnual !== null && (
-                      <span style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 400 }}>
-                        — — prom. depto.: {deptAvgAnual.toFixed(1)}/año
-                      </span>
-                    )}
-                  </div>
+                <SeccionColapsable
+                  titulo="Eventos por Año"
+                  abierto={seccionesAbiertas.serie}
+                  onToggle={() => toggleSeccion('serie')}
+                  rightSlot={deptAvgAnual !== null ? (
+                    <span style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 400 }}>
+                      — — prom. depto.: {deptAvgAnual.toFixed(1)}/año
+                    </span>
+                  ) : null}
+                >
                   <div className="chart-wrapper">
                     <ResponsiveContainer width="100%" height={180}>
                       <LineChart data={serieTemporal} margin={{ top: 6, right: 12, bottom: 0, left: -20 }}>
@@ -895,7 +961,7 @@ export default function FichaMunicipio({
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                </div>
+                </SeccionColapsable>
               )}
 
             </div>

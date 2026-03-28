@@ -3,6 +3,7 @@ import { Globe, AlertTriangle, MousePointer } from 'lucide-react'
 import Sidebar from './components/Sidebar'
 import MapaD3 from './components/MapaD3'
 import FichaMunicipio from './components/FichaMunicipio'
+import PanelAnalisis from './components/PanelAnalisis'
 import DocumentacionModal from './components/DocumentacionModal'
 import FiltrosActivos from './components/FiltrosActivos'
 import PanelInferior from './components/PanelInferior'
@@ -279,6 +280,9 @@ export default function App() {
           />
         )}
       </div>
+
+      {/* Panel derecho - Análisis del mapa activo */}
+      <PanelAnalisis riesgoActivo={riesgoActivo} />
 
       {/* Panel derecho - Ficha municipio */}
       <FichaMunicipio
