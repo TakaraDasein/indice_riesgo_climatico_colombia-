@@ -123,6 +123,8 @@ function BloqueTerritorio({ m }) {
       <div className="section-title" style={{ fontSize: 9, marginTop: 10 }}>Capacidad</div>
       <Fila k={`Desempeño municipal MDM ${m.mdm_anio ?? ''}`} v={n(m.mdm)} />
       <Fila k="Capacidad adaptativa TCNCC" v={n(m.tcncc_capacidad, 2)} />
+      <Fila k="Población a ≤ 1 h de hospital" v={`${n(m.pct_pob_hospital_1h)} %`} />
+      <Fila k="Evacuación ante inundación (T100)" v={m.evac_min_rp100 != null ? `${n(m.evac_min_rp100, 0)} min` : '—'} />
     </div>
   )
 }
@@ -166,7 +168,7 @@ function TablaDatosModal({ municipio, onClose }) {
       ],
     },
     {
-      titulo: 'Amenaza — Eventos registrados (UNGRD 2019–2024)',
+      titulo: 'Amenaza — Eventos registrados (UNGRD 2016–2026)',
       fuente: 'Unidad Nacional para la Gestión del Riesgo de Desastres · datos.gov.co',
       filas: [
         { campo: 'Inundaciones / Crecientes / Avenidas', valor: municipio.inundacion ?? 0,      unidad: 'eventos' },
@@ -394,7 +396,7 @@ function TablaDatosModal({ municipio, onClose }) {
           flexShrink: 0,
         }}>
           <BarChart2 size={11} strokeWidth={1.5} />
-          Plataforma de Riesgos Climáticos Colombia · Eventos UNGRD 2019–2024 (API datos.gov.co + reportes XLS, deduplicados)
+          Plataforma de Riesgos Climáticos Colombia · Eventos UNGRD 2016–2026 (API datos.gov.co + reportes XLS, deduplicados)
         </div>
       </div>
     </div>
@@ -694,7 +696,7 @@ export default function FichaMunicipio({
                         ? municipio.total_eventos.toLocaleString()
                         : '—'}
                     </div>
-                    <div className="metric-card-sub">2019 – 2024</div>
+                    <div className="metric-card-sub">2016 – 2026</div>
                   </div>
 
                   {/* Nivel */}
@@ -908,7 +910,7 @@ export default function FichaMunicipio({
                 titulo="Datos de Origen"
                 abierto={seccionesAbiertas.datos}
                 onToggle={() => toggleSeccion('datos')}
-                rightSlot={<span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>UNGRD 2019–2024</span>}
+                rightSlot={<span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>UNGRD 2016–2026</span>}
               >
 
                 {/* Eventos brutos por categoría */}
@@ -1079,7 +1081,7 @@ export default function FichaMunicipio({
               <span className="ficha-footer-icon"><BarChart2 size={12} strokeWidth={1.5} /></span>
               <span className="ficha-footer-text">UNGRD · DANE · IDEAM</span>
               <span className="ficha-footer-dot" />
-              <span className="ficha-footer-text">Eventos UNGRD 2019 – 2024</span>
+              <span className="ficha-footer-text">Eventos UNGRD 2016 – 2026</span>
               <span className="ficha-footer-dot" />
               <button
                 onClick={() => setMostrarTabla(true)}

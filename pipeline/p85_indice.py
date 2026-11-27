@@ -15,7 +15,7 @@ Salidas:
 import numpy as np
 import pandas as pd
 
-from common import REPORTS, WAREHOUSE
+from common import REPORTS, ROOT, WAREHOUSE, to_divipola
 
 # ── Definición (indicador, peso, sentido) — sentido +1: más valor = más riesgo ──
 COMPONENTES = {
@@ -42,8 +42,9 @@ COMPONENTES = {
         "deficit_hidrico": (0.20, +1),
     },
     "C": {  # Capacidad de respuesta (más = mejor)
-        "mdm": (0.60, +1),
-        "tcncc_capacidad": (0.40, +1),
+        "mdm": (0.45, +1),                        # DNP Medición de Desempeño Municipal
+        "tcncc_capacidad": (0.30, +1),            # IDEAM TCNCC capacidad adaptativa
+        "pct_pob_hospital_1h": (0.25, +1),        # HeiGIT: % población a ≤ 1 h de hospital
     },
 }
 PESOS_RIESGO = {"A": 1 / 3, "E": 1 / 3, "V": 1 / 3}
@@ -63,7 +64,7 @@ def rango(s: pd.Series) -> pd.Series:
 def cargar() -> pd.DataFrame:
     w = WAREHOUSE
     d = pd.read_parquet(w / "indicadores.parquet")
-    for f in ("tablas_municipales", "cruces", "clima", "incendios", "exposicion", "capacidad"):
+    for f in ("tablas_municipales", "cruces", "clima", "incendios", "exposicion", "capacidad", "heigit"):
         p = w / f"{f}.parquet"
         if p.exists():
             d = d.merge(pd.read_parquet(p), on="divipola", how="left")
@@ -122,21 +123,43 @@ def validar(d: pd.DataFrame, o: pd.DataFrame) -> list[str]:
            "Se espera una correlación positiva pero no perfecta: la TCNCC pondera escenarios futuros y "
            "este índice incorpora amenaza observada 2019–2024, incendios y exposición ecosistémica.\n"]
 
+    # 1b) Contraste con INFORM Colombia (OCHA, con insumos PNUD/DNP/DANE), municipal
+    inf_f = ROOT / "data" / "raw" / "hdx" / "resultados-inform.csv"
+    if inf_f.exists():
+        inf = pd.read_csv(inf_f, encoding="latin-1")
+        inf["divipola"] = inf.Divipola.map(to_divipola)
+        m = o.merge(inf, on="divipola")
+        m_a = m.A.corr(m["Amenaza Natural"], method="spearman")
+        m_r = m.R_aj.corr(m["INFORM"], method="spearman")
+        cap_col = [c for c in m.columns if c.startswith("Falta de Capacidad de Respuesta") and "(" not in c][0]
+        m_c = m.C.corr(-m[cap_col], method="spearman")
+        top_n = 112
+        sol = len(set(m.nsmallest(top_n, "ranking_nacional").divipola) & set(m.nsmallest(top_n, "PUESTO").divipola))
+        md += ["## 1b. Contraste con INFORM Colombia (OCHA/PNUD)\n",
+               f"Índice INFORM municipal ({len(m)} municipios emparejados):\n",
+               f"- Riesgo `R_aj` vs. INFORM: **ρ = {m_r:.2f}**",
+               f"- Amenaza A vs. Amenaza Natural INFORM: **ρ = {m_a:.2f}**",
+               f"- Capacidad C vs. (−) Falta de capacidad INFORM: **ρ = {m_c:.2f}**",
+               f"- Coincidencia del 10 % superior (top {top_n}): **{sol} municipios ({sol / top_n:.0%})**\n"]
+        extra = dict(rho_inform=m_r, rho_inform_amenaza=m_a, rho_inform_capacidad=m_c, top10_coinciden=sol / top_n)
+    else:
+        extra = {}
+
     # 2) Capacidad predictiva: índice SIN datos de eventos vs. eventos observados 2024
     sin_obs = {k: {c: v for c, v in inds.items() if c not in ("tasa_climaticos", "afectados_por_1000hab_anio")}
                for k, inds in COMPONENTES.items()}
     o_fis = calcular(d, sin_obs)
     ev = pd.read_parquet(WAREHOUSE / "eventos.parquet")
-    ev24 = ev[(ev.anio == 2024) & (ev.categoria != "no_climatico") & (ev.categoria != "geologico")]
+    ev24 = ev[(ev.anio == 2025) & (ev.categoria != "no_climatico") & (ev.categoria != "geologico")]
     n24 = d.divipola.map(ev24.groupby("divipola").size()).fillna(0)
     afe24 = d.divipola.map(ev24.groupby("divipola").personas.sum()).fillna(0)
     rho_n = o_fis.A.corr(n24 / d.pob_2025, method="spearman")
     rho_a = o_fis.R.corr(afe24 / d.pob_2025, method="spearman")
     md += ["## 2. Validez predictiva (sin usar eventos UNGRD)\n",
            "Se recalcula el índice **excluyendo** los dos indicadores de eventos UNGRD y se compara con lo "
-           "observado en 2024:\n",
-           f"- Amenaza física/climática vs. emergencias climáticas 2024 por habitante: **ρ = {rho_n:.2f}**",
-           f"- Riesgo R (sin eventos) vs. personas afectadas 2024 por habitante: **ρ = {rho_a:.2f}**",
+           "observado en 2025:\n",
+           f"- Amenaza física/climática vs. emergencias climáticas 2025 por habitante: **ρ = {rho_n:.2f}**",
+           f"- Riesgo R (sin eventos) vs. personas afectadas 2025 por habitante: **ρ = {rho_a:.2f}**",
            "\nUna ρ positiva indica que la amenaza modelada anticipa dónde ocurren las emergencias, "
            "independientemente del reporte.\n"]
 
@@ -146,7 +169,7 @@ def validar(d: pd.DataFrame, o: pd.DataFrame) -> list[str]:
              "inundacion": ("pct_inundada_max", "IDEAM área inundada La Niña"),
              "mov_masa": ("mm_pct_alta_muy_alta", "SGC amenaza alta/muy alta"),
              "sequia": ("pdsi_pct_meses_sequia", "TerraClimate meses PDSI ≤ −3")}
-    md += ["### 2b. Por tipo de amenaza (2019–2024)\n",
+    md += ["### 2b. Por tipo de amenaza (2016–2026)\n",
            "AUC: probabilidad de que un municipio con ≥ 1 emergencia de ese tipo tenga un valor mayor en la "
            "capa física que uno sin emergencias (0,5 = azar).\n",
            "| Emergencia UNGRD | Capa física | AUC | ρ conteo | ρ tasa | Municipios con evento |",
@@ -190,7 +213,7 @@ def validar(d: pd.DataFrame, o: pd.DataFrame) -> list[str]:
     md += [f"\nMunicipios con al menos un valor imputado: {(o.n_imputados > 0).sum()} "
            f"(máx. {o.n_imputados.max()} indicadores).\n"]
     return md, dict(rho_tcncc=rho_tcncc, rho_pred_eventos=rho_n, rho_pred_afectados=rho_a,
-                    sens_rho_media=float(np.mean(rhos)), p1_estables=float(estables))
+                    sens_rho_media=float(np.mean(rhos)), p1_estables=float(estables), **extra)
 
 
 def main():

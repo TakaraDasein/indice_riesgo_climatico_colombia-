@@ -1,3 +1,6 @@
+import LineaTiempo from './LineaTiempo'
+import MatrizPriorizacion from './MatrizPriorizacion'
+import EcosistemasRiesgo from './EcosistemasRiesgo'
 /**
  * PanelInferior — Panel analítico inferior con tabs:
  *   [Scatter] [Box Plot] [Correlación]
@@ -557,6 +560,9 @@ function TabCorrelacion({ datos, onPanelSelection }) {
 
 // ─── Panel principal ─────────────────────────────────────────────
 const TABS = [
+  { id: 'linea',      label: 'Línea de tiempo' },
+  { id: 'matriz',     label: 'Matriz de priorización' },
+  { id: 'ecosistemas', label: 'Ecosistemas en riesgo' },
   { id: 'scatter',    label: 'Scatter' },
   { id: 'boxplot',    label: 'Box Plot' },
   { id: 'correlacion', label: 'Correlación' },
@@ -572,7 +578,7 @@ export default function PanelInferior({
   onPanelSelection,
 }) {
   const [collapsed, setCollapsed] = useState(true)
-  const [tab, setTab] = useState('scatter')
+  const [tab, setTab] = useState('linea')
 
   // Extraer propiedades de features como array plano
   const datos = useMemo(() => {
@@ -588,7 +594,7 @@ export default function PanelInferior({
         borderTop: '1px solid var(--border)',
         flexShrink: 0,
         transition: 'height 0.25s ease',
-        height: collapsed ? 36 : 320,
+        height: collapsed ? 36 : 380,
         overflow: 'hidden',
         fontFamily: 'var(--font-sans)',
         zIndex: 5,
@@ -666,6 +672,12 @@ export default function PanelInferior({
       {/* Contenido del tab */}
       {!collapsed && (
         <div style={{ height: 'calc(100% - 36px)', padding: '8px 12px', overflow: 'hidden' }}>
+          {tab === 'linea' && <LineaTiempo onPanelSelection={onPanelSelection} />}
+          {tab === 'matriz' && (
+            <MatrizPriorizacion datos={datos} onSelectMunicipio={onSelectMunicipio}
+                                municipioSeleccionado={municipioSeleccionado} onPanelSelection={onPanelSelection} />
+          )}
+          {tab === 'ecosistemas' && <EcosistemasRiesgo />}
           {tab === 'scatter' && (
             <TabScatter
               datos={datos}

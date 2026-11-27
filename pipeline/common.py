@@ -45,6 +45,7 @@ EVENTO_A_CATEGORIA = {
     "MOVIMIENTO EN MASA": "mov_masa",
     "DESLIZAMIENTO": "mov_masa",
     "EROSION": "mov_masa",
+    "REMOCION EN MASA": "mov_masa",
     "INCENDIO FORESTAL": "incendio_forestal",
     "INCENDIO DE COBERTURA VEGETAL": "incendio_forestal",
     "SEQUIA": "sequia",

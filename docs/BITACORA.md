@@ -187,3 +187,54 @@ Luego se commitea `frontend/public/` (datos + tiles) y se despliega.
 ### Pendiente
 - [ ] Lluvia diaria (CHIRPS) cuando el servidor vuelva, para tener índices de extremos reales (R95p, Rx1day).
 - [ ] Actualizar la MDM a 2022–2023 si el DNP la publica en datos abiertos.
+
+---
+
+## 2026-11-27 · Fase 4 — Más fuentes, línea de tiempo y lectura analítica
+
+### Fuentes nuevas (a pedido: OCHA, bomberos, UNGRD, PNUD, FAO, CARE)
+| Fuente | Qué aporta | Estado |
+|---|---|---|
+| **OCHA Colombia (HDX)** · histórico UNGRD 2016–2026 (corte 2026-10-05) | Extiende la serie de emergencias a **2016 – oct. 2026** | ✅ integrada (fuente principal 2016–18 y 2026) |
+| **UNGRD V2** datos.gov.co `2343-nuqp` (2025) y `rgre-6ak4` (2023–24) | 2025 oficial; contraste 2023–24 | ✅ integrada / contraste |
+| **DesInventar** (UNDRR/OSSO) | 54.374 fichas de desastres 1912–2018 con cita de prensa | ✅ línea de tiempo histórica (≤ 2015) |
+| **NOAA NCEI** sismos y volcanes significativos | Víctimas y daños por evento, 1595–2026 | ✅ línea de tiempo |
+| **USGS ComCat** | Sismos M ≥ 6 en la región | ✅ línea de tiempo |
+| **NOAA CPC · ONI** | 43 episodios El Niño / La Niña desde 1950 | ✅ fondo de la línea de tiempo |
+| **GLIDE** (vía HDX) | 94 identificadores globales de desastre 1985–2026 | ✅ fuente enlazada a hitos |
+| **IFRC** (vía HDX) | 45 llamamientos/DREF de la Cruz Roja | ✅ fuente enlazada a hitos |
+| **HeiGIT** Risk Assessment Indicators (vía HDX) | Acceso a hospitales, centros de salud, Rural Access Index, evacuabilidad — por municipio | ✅ componente C del índice |
+| **INFORM Colombia** (OCHA, con insumos PNUD/DNP/DANE) | Índice de riesgo municipal independiente | ✅ validación |
+| **FAO** (HDX) | DIEM (encuestas de hogares rurales, nivel departamental), FAOSTAT nacional, monitoreo global de inundaciones | 🔜 DIEM evaluable para vulnerabilidad agropecuaria (no municipal) |
+| **PNUD** | Solo datos nacionales (Informe de Desarrollo Humano) e infografías OCHA–PNUD 2014; sus indicadores municipales están dentro de INFORM | ↪ vía INFORM |
+| **CARE** | No publica datasets abiertos de desastres para Colombia | ✗ no disponible |
+| **Bomberos (DNBC)** | No hay datos abiertos nacionales; solo locales (Bucaramanga, Neiva, Corpoboyacá) | ✗ no comparable entre municipios; incendios cubiertos por FIRMS + UNGRD |
+| ReliefWeb API | Requiere un `appname` aprobado por OCHA | ✗ pendiente de solicitud |
+
+### Hallazgos de calidad de datos
+1. **`2343-nuqp` (UNGRD V2, 2025) tiene la columna DIVIPOLA corrida** como un autollenado de Excel (20045, 20046, 20047… para municipios de distintos departamentos). Sin corrección, **3.259 eventos** quedaban en el municipio equivocado o fuera del mapa. Ahora `p10` verifica cada código contra (departamento, municipio) del MGN y lo reasigna por nombre si no coincide (columna `divipola_reasignado`). Los rechazados bajaron de 3.523 a 288.
+2. Las fuentes coinciden casi exactamente en 2019–2021 (< 1 % de diferencia entre OCHA y `wwkg-r6te`). En 2024 el consolidado OCHA trae ~18 % menos eventos que los XLS UNGRD. Ver [reportes/comparacion_fuentes.md](reportes/comparacion_fuentes.md).
+3. Las tasas usan **años fraccionarios**, porque 2026 llega solo hasta el 5 de octubre.
+4. Las cifras pueden diferir entre fuentes: el sismo del Chocó de 2026 tiene 111 muertos en GLIDE (reporte temprano) y 335 en NOAA NCEI. La línea de tiempo muestra ambas con su fuente.
+5. **Textos de la versión anterior que eran incorrectos** (panel de análisis): afirmaban que "las inundaciones son el evento más recurrente" y que "Nariño, Cauca y Chocó" tienen el mayor riesgo. Con datos: los incendios forestales son el 52 % de las emergencias climáticas, y Huila, Casanare y Cundinamarca tienen la mayor amenaza observada por habitante. Se reemplazaron por cifras calculadas.
+
+### Índice A·E·V·C actualizado
+- C ahora incluye el acceso a hospitales (HeiGIT, 25 %).
+- **Convergencia con INFORM Colombia: ρ = 0,56.** La validez predictiva sin eventos pasa a ser positiva: ρ = 0,34 frente a las personas afectadas en 2025.
+- Robustez: ρ = 0,975; el 79 % de P1 es estable.
+- Cuadrantes: P1 284 · P2 90 · P3 277 · P4 471. Top: Carmen del Darién, Sucre (Sucre), La Primavera, Pinillos, Cumaribo.
+
+### Vistas nuevas (panel "Análisis")
+- **Línea de tiempo** (`LineaTiempo.jsx`, datos `p15_hitos.py`):
+  - 1.158 hitos y 43 episodios ENSO.
+  - Criterios de inclusión explícitos, filtros por tipo y número de muertos, zoom por arrastre.
+  - Ficha con todas las fuentes enlazadas y botón "Ver en el mapa".
+  - Avisa del **El Niño muy fuerte en curso (mayo de 2026, pico ONI +2,46)**.
+- **Matriz de priorización** (`MatrizPriorizacion.jsx`): riesgo frente a capacidad, con los mismos cortes del pipeline; el clic en un cuadrante filtra el mapa.
+- **Ecosistemas en riesgo** (`EcosistemasRiesgo.jsx`, datos `p72_ecosistemas.py`): presión de incendios sobre 36 páramos y 391 áreas protegidas.
+  - El Cocuy +216 % (2019–24 frente a 2012–18), Tota–Bijagual–Mamapacha +108 %, Santurbán–Berlín +109 %.
+  - Tinigua y La Macarena, con ~1.000 y ~600 focos en 2024.
+
+### Pendiente
+- [ ] Solicitar un `appname` a ReliefWeb para incorporar sus reportes de situación.
+- [ ] FAO DIEM (departamental) como contexto de vulnerabilidad agropecuaria.

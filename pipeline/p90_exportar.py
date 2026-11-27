@@ -64,12 +64,12 @@ def construir_tabla() -> gpd.GeoDataFrame:
     tab = pd.read_parquet(WAREHOUSE / "tablas_municipales.parquet")
     cru = pd.read_parquet(WAREHOUSE / "cruces.parquet") if (WAREHOUSE / "cruces.parquet").exists() else None
     ev = pd.read_parquet(WAREHOUSE / "eventos.parquet")
-    n_anios = ev.anio.nunique()
+    n_anios = (ev.fecha.max() - pd.Timestamp(f"{ev.anio.min()}-01-01")).days / 365.25  # fraccionario
 
     g = mun.merge(ind, on="divipola", how="left").merge(tab, on="divipola", how="left")
     if cru is not None:
         g = g.merge(cru, on="divipola", how="left")
-    for f in ("clima", "incendios", "exposicion", "capacidad"):
+    for f in ("clima", "incendios", "exposicion", "capacidad", "heigit"):
         if (WAREHOUSE / f"{f}.parquet").exists():
             g = g.merge(pd.read_parquet(WAREHOUSE / f"{f}.parquet"), on="divipola", how="left")
     indice = WAREHOUSE / "indice.parquet"
@@ -226,13 +226,15 @@ def exportar_manifiesto():
 
 
 def verificar_estatico():
-    """Falla si algún JSON publicado apunta a teselas o servicios externos."""
+    """Falla si algún JSON publicado CARGA datos externos (teselas, leyendas, glyphs).
+    Los enlaces `url` de fuentes citadas (NOAA, GLIDE, IFRC…) son referencias para el
+    usuario, no dependencias de funcionamiento, y se permiten."""
     import re
     malos = []
     for f in DATA.glob("*.json"):
         if f.name == "manifest.json":
             continue
-        for m in re.findall(r'"(?:tiles|pmtiles|leyenda|url)"\s*:\s*"(https?://[^"]+)"', f.read_text(encoding="utf-8")):
+        for m in re.findall(r'"(?:tiles|tiles_cache|pmtiles|leyenda|glyphs)"\s*:\s*"(https?://[^"]+)"', f.read_text(encoding="utf-8")):
             malos.append(f"{f.name}: {m[:80]}")
     if malos:
         raise SystemExit("Dependencias externas en datos publicados:\n" + "\n".join(malos))

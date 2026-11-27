@@ -39,3 +39,21 @@ Estado: ✅ integrada · 🔜 planificada (fase)
 - **UNGRD `wwkg-r6te`:** contiene filas duplicadas exactas (sobre todo en 2022). El pipeline las elimina.
 - **UNGRD XLS 2022:** el archivo está cifrado y no se usa.
 - **Los eventos UNGRD son reportes, no mediciones:** tienen sesgo hacia municipios con mayor capacidad institucional para reportar.
+
+## Fase 4 — fuentes adicionales
+| Estado | Dato | Fuente | Acceso | Periodo | Script |
+|---|---|---|---|---|---|
+| ✅ | Emergencias (histórico consolidado) | OCHA Colombia · UNGRD | HDX `colombia-desastres-naturales` | 2016 – 2026-10-05 | `p10_eventos_ungrd.py` |
+| ✅ | Emergencias 2025 / 2023–24 | UNGRD | datos.gov.co `2343-nuqp`, `rgre-6ak4` | 2023–2025 | `p10_eventos_ungrd.py` |
+| ✅ | Desastres históricos | DesInventar (UNDRR/OSSO/LA RED) | desinventar.net `DI_export_col.zip` | 1912–2018 | `p12_desinventar.py` |
+| ✅ | Sismos y volcanes significativos | NOAA NCEI Hazards API | ngdc.noaa.gov/hazel | 1595–2026 | `p15_hitos.py` |
+| ✅ | Sismos M ≥ 6 | USGS ComCat FDSN | earthquake.usgs.gov | 1900–2026 | `p15_hitos.py` |
+| ✅ | ENSO (ONI) | NOAA CPC | cpc.ncep.noaa.gov | 1950–2026 | `p15_hitos.py` |
+| ✅ | Identificadores de desastres | GLIDE (vía HDX) | HDX `col-glide-events` | 1985–2026 | `p15_hitos.py` |
+| ✅ | Llamamientos humanitarios | IFRC (vía HDX) | HDX `ifrc-appeals-data-for-colombia` | 1994–2026 | `p15_hitos.py` |
+| ✅ | Acceso a salud, evacuabilidad | HeiGIT (vía HDX) | HDX `colombia---risk-assessment-indicators` | 2026 | `p55_heigit.py` |
+| ✅ | Índice de riesgo municipal (validación) | INFORM Colombia · OCHA (insumos PNUD, DNP, DANE) | HDX `indice-inform` | — | `p85_indice.py` |
+| 🔜 | Hogares rurales: choques y medios de vida | FAO DIEM (departamental) | HDX | 2022– | — |
+| ✗ | Emergencias atendidas por bomberos | DNBC | sin datos abiertos nacionales | — | — |
+| ✗ | CARE | — | sin datasets abiertos para Colombia | — | — |
+| ✗ | ReliefWeb | OCHA | API requiere `appname` aprobado | — | — |

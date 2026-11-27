@@ -29,8 +29,8 @@ Combina lo **observado** (emergencias reportadas, 30 %) con lo **físico/modelad
 
 | Indicador | Peso | Fuente | Nota |
 |---|---:|---|---|
-| Emergencias climáticas / 10.000 hab / año | 0,20 | UNGRD 2019–2024 | deduplicadas; 8 categorías climáticas |
-| Personas afectadas / 1.000 hab / año | 0,10 | UNGRD 2019–2024 | |
+| Emergencias climáticas / 10.000 hab / año | 0,20 | UNGRD 2016 – oct. 2026 (OCHA/HDX + datos.gov.co + XLS) | deduplicadas; códigos DIVIPOLA verificados contra el nombre; años fraccionarios |
+| Personas afectadas / 1.000 hab / año | 0,10 | ídem | |
 | % área en amenaza alta + muy alta por movimientos en masa | 0,15 | SGC 1:100.000 (2015) | |
 | % área inundada en La Niña (máx. 2010–11, 2020–22) | 0,15 | IDEAM | |
 | Densidad de focos de calor / 1.000 km² / año | 0,10 | NASA FIRMS VIIRS 2012–2024 | confianza nominal/alta, type = 0 |
@@ -59,8 +59,9 @@ WorldPop solo se usa como **proporción** de población dentro de cada municipio
 ### C · Capacidad de respuesta (mayor = mejor)
 | Indicador | Peso | Fuente |
 |---|---:|---|
-| Medición de Desempeño Municipal (MDM) | 0,60 | DNP, 2020 (datos.gov.co `nkjx-rsq7`) |
-| Subíndice de capacidad adaptativa | 0,40 | IDEAM, TCNCC 2017 |
+| Medición de Desempeño Municipal (MDM) | 0,45 | DNP, 2020 (datos.gov.co `nkjx-rsq7`) |
+| Subíndice de capacidad adaptativa | 0,30 | IDEAM, TCNCC 2017 |
+| % de la población a ≤ 1 h de un hospital | 0,25 | HeiGIT Risk Assessment Indicators 2026 (OSM + WorldPop, vía HDX) |
 
 ## 3. Cuadrantes de prioridad
 
@@ -82,7 +83,7 @@ En la interfaz se pueden cambiar los pesos de A, E y V y el parámetro α. El re
 
 ## 5. Validación
 Ver [reportes/validacion_indice.md](reportes/validacion_indice.md). Se evalúa:
-1. **Coherencia** con el índice oficial TCNCC 2017 (correlación de Spearman).
+1. **Coherencia** con el índice oficial TCNCC 2017 y con el **INFORM Colombia** (OCHA, con insumos del PNUD, DNP y DANE), ambos municipales.
 2. **Validez predictiva**: el índice recalculado **sin** eventos UNGRD contra las emergencias y personas afectadas en 2024.
 3. **Sensibilidad**: 300 simulaciones con pesos aleatorios (Dirichlet) y α ∈ [0,3, 0,7]. Se mide la estabilidad del ranking y la permanencia en P1.
 

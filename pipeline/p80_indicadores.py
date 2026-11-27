@@ -24,7 +24,8 @@ def main():
     vul = pd.read_parquet(WAREHOUSE / "vulnerabilidad.parquet")
 
     a0, a1 = int(ev.anio.min()), int(ev.anio.max())
-    n_anios = a1 - a0 + 1
+    # años fraccionarios: el último año puede estar incompleto (p.ej. 2026 hasta el 5 de octubre)
+    n_anios = (ev.fecha.max() - pd.Timestamp(f"{a0}-01-01")).days / 365.25
     clim = ev[ev.categoria.isin(CATEGORIAS_CLIMATICAS)]
 
     conteos = (clim.groupby(["divipola", "categoria"]).size()
@@ -56,7 +57,7 @@ def main():
         df[f"tasa_{c}"] = (df[f"n_{c}"] / n_anios / df.pob_media * 1e4).round(3)
         df[f"dens_{c}"] = (df[f"n_{c}"] / n_anios / df.area_km2 * 1e3).round(3)
     df["afectados_por_1000hab_anio"] = (df.afectados / n_anios / df.pob_media * 1e3).round(2)
-    df["periodo_eventos"] = f"{a0}-{a1}"
+    df["periodo_eventos"] = f"{a0}-01-01 a {ev.fecha.max():%Y-%m-%d}"
 
     df.reset_index().to_parquet(WAREHOUSE / "indicadores.parquet", index=False)
     print(f"[OK] indicadores.parquet: {len(df)} municipios × {df.shape[1]} columnas, periodo {a0}–{a1}")

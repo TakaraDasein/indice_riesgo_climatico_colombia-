@@ -1,7 +1,7 @@
 {
  "version": "2026-11-27",
  "descripcion": "Base de datos estática de la plataforma. Se regenera con `make` y solo cambia cuando avanza el proyecto; el sitio no consulta servicios externos.",
- "total_bytes": 330526935,
+ "total_bytes": 331242423,
  "series_municipales": 1122,
  "archivos": [
   {
@@ -18,6 +18,11 @@
    "ruta": "/data/departamentos.json",
    "bytes": 451,
    "sha256": "08a47057bc713208"
+  },
+  {
+   "ruta": "/data/ecosistemas_riesgo.json",
+   "bytes": 79106,
+   "sha256": "44bce5a90e949de3"
   },
   {
    "ruta": "/data/leyendas/bosque.json",
@@ -45,14 +50,19 @@
    "sha256": "78989efd74aae5ae"
   },
   {
+   "ruta": "/data/linea_tiempo.json",
+   "bytes": 468812,
+   "sha256": "7772bb39cb570d19"
+  },
+  {
    "ruta": "/data/municipios.geojson",
-   "bytes": 4689862,
-   "sha256": "62000f2ea48d6d16"
+   "bytes": 4857437,
+   "sha256": "3ab5a82174a57b77"
   },
   {
    "ruta": "/data/stats.json",
-   "bytes": 2970,
-   "sha256": "b093eaa09e530c33"
+   "bytes": 2965,
+   "sha256": "d79d3646d7ec8bb3"
   },
   {
    "ruta": "/fonts/Open Sans Regular/0-255.pbf",

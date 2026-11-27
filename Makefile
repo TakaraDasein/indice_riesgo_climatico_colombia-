@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 W  := data/warehouse
 
-.PHONY: all setup clean-warehouse validar capas exportar cache-raster
+.PHONY: all setup clean-warehouse validar capas exportar cache-raster lineatiempo ecosistemas
 
-all: $(W)/indicadores.parquet validar cache-raster exportar
+all: $(W)/indicadores.parquet validar cache-raster exportar lineatiempo ecosistemas
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -49,7 +49,20 @@ $(W)/exposicion.parquet: pipeline/p50_exposicion.py $(W)/cruces.parquet
 $(W)/capacidad.parquet: pipeline/p65_capacidad.py
 	$(PY) pipeline/p65_capacidad.py
 
-$(W)/indice.parquet: pipeline/p85_indice.py $(W)/indicadores.parquet $(W)/cruces.parquet $(W)/clima.parquet $(W)/incendios.parquet $(W)/exposicion.parquet $(W)/capacidad.parquet
+$(W)/heigit.parquet: pipeline/p55_heigit.py
+	$(PY) pipeline/p55_heigit.py
+
+$(W)/desinventar.parquet: pipeline/p12_desinventar.py
+	$(PY) pipeline/p12_desinventar.py
+
+# Fase 4: línea de tiempo y ecosistemas en riesgo
+lineatiempo: $(W)/desinventar.parquet $(W)/eventos.parquet pipeline/p15_hitos.py
+	$(PY) pipeline/p15_hitos.py
+
+ecosistemas: $(W)/incendios.parquet pipeline/p72_ecosistemas.py
+	$(PY) pipeline/p72_ecosistemas.py
+
+$(W)/indice.parquet: $(W)/heigit.parquet pipeline/p85_indice.py $(W)/indicadores.parquet $(W)/cruces.parquet $(W)/clima.parquet $(W)/incendios.parquet $(W)/exposicion.parquet $(W)/capacidad.parquet
 	$(PY) pipeline/p85_indice.py
 
 exportar: $(W)/indicadores.parquet $(W)/tablas_municipales.parquet $(W)/cruces.parquet $(W)/indice.parquet pipeline/p90_exportar.py
