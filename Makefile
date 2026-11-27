@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 W  := data/warehouse
 
-.PHONY: all setup clean-warehouse validar capas exportar cache-raster lineatiempo ecosistemas
+.PHONY: all setup clean-warehouse validar capas exportar cache-raster lineatiempo ecosistemas estadisticas actualizar
 
-all: $(W)/indicadores.parquet validar cache-raster exportar lineatiempo ecosistemas
+all: $(W)/indicadores.parquet validar cache-raster lineatiempo ecosistemas estadisticas exportar
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -62,11 +62,23 @@ lineatiempo: $(W)/desinventar.parquet $(W)/eventos.parquet pipeline/p15_hitos.py
 ecosistemas: $(W)/incendios.parquet pipeline/p72_ecosistemas.py
 	$(PY) pipeline/p72_ecosistemas.py
 
+estadisticas: $(W)/indice.parquet pipeline/p86_estadisticas.py
+	$(PY) pipeline/p86_estadisticas.py
+
 $(W)/indice.parquet: $(W)/heigit.parquet pipeline/p85_indice.py $(W)/indicadores.parquet $(W)/cruces.parquet $(W)/clima.parquet $(W)/incendios.parquet $(W)/exposicion.parquet $(W)/capacidad.parquet
 	$(PY) pipeline/p85_indice.py
 
-exportar: $(W)/indicadores.parquet $(W)/tablas_municipales.parquet $(W)/cruces.parquet $(W)/indice.parquet pipeline/p90_exportar.py
+exportar: $(W)/indicadores.parquet $(W)/tablas_municipales.parquet $(W)/cruces.parquet $(W)/indice.parquet $(W)/escenarios.parquet pipeline/p90_exportar.py
 	$(PY) pipeline/p90_exportar.py
+
+# ── Fase 5: escenarios y actualización ──
+$(W)/escenarios.parquet: $(W)/indice.parquet pipeline/p88_escenarios.py
+	$(PY) pipeline/p88_escenarios.py
+
+# Invalida solo los cachés de fuentes que cambian (ver pipeline/actualizar.py) y recalcula todo
+actualizar:
+	$(PY) pipeline/actualizar.py
+	$(MAKE) all
 
 # Ráster (IDEAM z5–10 + relieve z3–10) → PMTiles locales. Lento la 1ª vez (~40 min);
 # es reanudable y luego solo empaqueta lo ya descargado.

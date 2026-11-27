@@ -69,7 +69,7 @@ def construir_tabla() -> gpd.GeoDataFrame:
     g = mun.merge(ind, on="divipola", how="left").merge(tab, on="divipola", how="left")
     if cru is not None:
         g = g.merge(cru, on="divipola", how="left")
-    for f in ("clima", "incendios", "exposicion", "capacidad", "heigit"):
+    for f in ("clima", "incendios", "exposicion", "capacidad", "heigit", "escenarios"):
         if (WAREHOUSE / f"{f}.parquet").exists():
             g = g.merge(pd.read_parquet(WAREHOUSE / f"{f}.parquet"), on="divipola", how="left")
     indice = WAREHOUSE / "indice.parquet"
@@ -89,6 +89,8 @@ def construir_tabla() -> gpd.GeoDataFrame:
     g["idx_ipm"] = (g.ipm_total / 100 * 5).round(2)
     # Brecha de capacidad: 1 − capacidad adaptativa TCNCC (0–1) → 0–5
     g["idx_brecha_capacidad"] = ((1 - g.tcncc_capacidad) * 5).round(2)
+    if "dt_2100" in g:
+        g["idx_calentamiento_2100"] = g["dt_2100"].clip(0, 5)  # °C (0–5) → misma escala
     if "idx_aevc" in g:  # Fase 3: índice A·E·V·C (p85_indice.py) bajo la clave 'triangulado'
         g["idx_triangulado"] = g["idx_aevc"]
         g["idx_cuadrante"] = (5 - g["cuadrante"]).astype(float)  # P1→4 … P4→1

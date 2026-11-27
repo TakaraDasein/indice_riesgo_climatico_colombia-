@@ -1,4 +1,4 @@
-"""35 · Focos de calor (NASA FIRMS, VIIRS S-NPP 375 m, 2012–2024).
+"""35 · Focos de calor (NASA FIRMS, VIIRS S-NPP 375 m, 2012 – último año publicado).
 
 Fuente: archivos anuales por país de FIRMS (sin API key):
   https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/<año>/viirs-snpp_<año>_Colombia.csv
@@ -19,7 +19,7 @@ import requests
 from common import RAW, WAREHOUSE
 
 URL = "https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/{a}/viirs-snpp_{a}_Colombia.csv"
-ANIOS = range(2012, 2025)
+ANIOS = range(2012, pd.Timestamp.today().year + 1)  # se omiten los años aún no publicados
 DIR = RAW / "firms"
 
 
@@ -30,6 +30,9 @@ def main():
         f = DIR / f"viirs_{a}.csv"
         if not f.exists():
             r = requests.get(URL.format(a=a), timeout=300)
+            if r.status_code == 404:
+                print(f"  {a}: aún no publicado por FIRMS")
+                continue
             r.raise_for_status()
             f.write_bytes(r.content)
         d = pd.read_csv(f)
@@ -54,7 +57,7 @@ def main():
         g[f"en_{capa}"] = g.index.isin(dentro)
     g.to_parquet(WAREHOUSE / "focos_calor.parquet")
 
-    n_anios = len(ANIOS)
+    n_anios = g.anio.nunique()
     ind = g.groupby("divipola").agg(
         focos_total=("frp", "size"),
         focos_frp_medio=("frp", "mean"),

@@ -18,6 +18,7 @@ export const SCALE_ARRAYS = {
   tcncc_riesgo:     ['#f3ecf5', '#d6b9dc', '#a97bb5', '#74488a', '#3f2350'],
   mov_masa_sgc:     ['#f5e8d8', '#dba878', '#bd7341', '#945220', '#624129'],
   exposicion_ecosistemica: ['#e9f3ea', '#b9d9bb', '#7fb487', '#467f55', '#204a30'],
+  calentamiento_2100: ['#fde9d9', '#f6b989', '#e8804a', '#c04a26', '#7a2412'],
   brecha_capacidad: ['#eef1f5', '#bcc6d4', '#8595ad', '#566682', '#2c3850'],
   departamentos:    ['#f0ede3', '#c8c4aa', '#9c9483', '#6b6050', '#413931'],
 }
@@ -149,6 +150,15 @@ export const TIPOS_RIESGO = {
     color: '#b4a070',
     scale: SCALE_ARRAYS.triangulado,
     description: 'Índice de priorización: media geométrica de Amenaza, Exposición y Vulnerabilidad, ajustada por Capacidad de respuesta (IPCC AR6). Percentil nacional ×5',
+  },
+  calentamiento_2100: {
+    label: 'Calentamiento 2071–2100',
+    icon: 'Thermometer',
+    field: 'idx_calentamiento_2100',
+    nivel: 'nivel_calentamiento_2100',
+    color: '#e8804a',
+    scale: SCALE_ARRAYS.calentamiento_2100,
+    description: 'Aumento proyectado de la temperatura media (°C) en 2071–2100 frente a 1971–2000 — IDEAM, escenario multimodelo',
   },
   cuadrante: {
     label: 'Cuadrante de Prioridad',

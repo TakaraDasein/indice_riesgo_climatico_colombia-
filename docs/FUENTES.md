@@ -57,3 +57,32 @@ Estado: ✅ integrada · 🔜 planificada (fase)
 | ✗ | Emergencias atendidas por bomberos | DNBC | sin datos abiertos nacionales | — | — |
 | ✗ | CARE | — | sin datasets abiertos para Colombia | — | — |
 | ✗ | ReliefWeb | OCHA | API requiere `appname` aprobado | — | — |
+
+## Estadística por fuente (correlación y método)
+Tabla completa, con IC 95 %, en [reportes/estadisticas_fuentes.md](reportes/estadisticas_fuentes.md). También aparece en la interfaz (Documentación → Fuentes). Se genera con `pipeline/p86_estadisticas.py`.
+
+**Método:**
+- **ρ de Spearman** (correlación de rangos, bilateral) entre cada indicador y (a) su componente, (b) el riesgo final `R_aj` y (c) el componente equivalente del **INFORM Colombia** (OCHA, insumos PNUD/DNP/DANE).
+- **IC 95 %** por bootstrap percentil (1.000 réplicas, semilla 42).
+- Para las capas físicas de amenaza se calcula el **AUC-ROC** frente a la presencia de emergencias UNGRD del mismo tipo (2016–2026).
+- Interpretación de |ρ|: < 0,1 nula · 0,1–0,3 débil · 0,3–0,5 moderada · ≥ 0,5 fuerte. Con n ≈ 1.122 casi cualquier ρ ≠ 0 tiene p < 0,05, así que se reporta la magnitud con su IC.
+
+**Resumen:**
+| Fuente | Indicador | ρ vs componente | ρ vs INFORM | AUC |
+|---|---|---:|---:|---:|
+| DANE IPM 2018 | Pobreza multidimensional | +0,84 | +0,82 | — |
+| DNP MDM 2020 | Desempeño municipal | +0,83 | +0,34 | — |
+| WorldPop ∩ IDEAM | Población en áreas inundadas | +0,74 | — | — |
+| HeiGIT | Población a ≤ 1 h de hospital | +0,69 | +0,41 | — |
+| UNGRD/OCHA | Afectados por habitante | +0,62 | +0,13 | — |
+| SGC | Amenaza por movimientos en masa | +0,27 | −0,10 | **0,77** [0,74–0,80] |
+| NASA FIRMS | Focos de calor | +0,37 | +0,23 | **0,70** [0,63–0,77] |
+| IDEAM | Áreas inundadas La Niña | +0,39 | +0,17 | 0,60 [0,55–0,65] |
+| TerraClimate | Meses en sequía (PDSI) | +0,36 | +0,18 | 0,59 [0,56–0,63] |
+| UNGRD/OCHA | Emergencias por habitante | +0,44 | **−0,44** | — |
+| IDEAM TCNCC | Sensibilidad | +0,16 | −0,16 | — |
+| **Índice completo** | R_aj | — | **+0,56** [0,52–0,60] | — |
+
+**Lecturas:**
+- La tasa de emergencias por habitante se correlaciona **negativamente** con el INFORM: los municipios con más capacidad reportan más. Es el sesgo de reporte que justifica dar 70 % del peso de la amenaza a capas físicas.
+- La sensibilidad TCNCC aporta poco y contradice la vulnerabilidad del INFORM. **Recomendación:** revisar su peso (hoy 0,25 dentro de V).

@@ -48,13 +48,18 @@ function registrarPMTiles() {
 // Todo se sirve desde el propio sitio (base de datos estática): glyphs en /fonts,
 // relieve y capas en /tiles/*.pmtiles. No hay llamadas a servidores externos.
 const ORIGEN = typeof location !== 'undefined' ? location.origin : ''
+// Base de las teselas: por defecto el propio sitio (/tiles). Si la base estática supera el límite
+// del hosting (p.ej. Vercel Hobby), los .pmtiles pueden alojarse aparte (Cloudflare R2, bucket S3…)
+// definiendo VITE_TILES_BASE=https://…/tiles en el build. El servidor debe permitir CORS y Range.
+const TILES = (import.meta.env.VITE_TILES_BASE || `${ORIGEN}/tiles`).replace(/\/$/, '')
+const urlTiles = ruta => `pmtiles://${TILES}/${ruta.replace(/^\/?tiles\//, '')}`
 const ESTILO_BASE = {
   version: 8,
   glyphs: `${ORIGEN}/fonts/{fontstack}/{range}.pbf`,
   sources: {
     dem: {
       type: 'raster-dem', encoding: 'terrarium', tileSize: 256,
-      url: `pmtiles://${ORIGEN}/tiles/relieve.pmtiles`,
+      url: urlTiles('relieve.pmtiles'),
       attribution: 'Relieve: Mapzen Terrain Tiles (SRTM, GMTED)',
     },
   },
@@ -84,7 +89,7 @@ function pasaFiltros(props, riesgo, filtros, departamentoFiltro, panelSelection)
 
 export default function MapaML({
   geojson, riesgoActivo, mapMode, filtros, municipioSeleccionado,
-  departamentoFiltro, panelSelection, onSelectMunicipio, pesos, onPesos,
+  departamentoFiltro, panelSelection, onSelectMunicipio, pesos, onPesos, escenario, onEscenario,
 }) {
   const contRef = useRef(null)
   const mapRef = useRef(null)
@@ -304,10 +309,10 @@ export default function MapaML({
       }
       if (!map.getSource(`cap-${c.id}`)) {
         if (c.modo === 'raster') {
-          map.addSource(`cap-${c.id}`, { type: 'raster', url: `pmtiles://${ORIGEN}${c.pmtiles}`, tileSize: 256, attribution: c.fuente })
+          map.addSource(`cap-${c.id}`, { type: 'raster', url: urlTiles(c.pmtiles), tileSize: 256, attribution: c.fuente })
           map.addLayer({ id: fillId, type: 'raster', source: `cap-${c.id}` }, 'mun-line')
         } else {
-          map.addSource(`cap-${c.id}`, { type: 'vector', url: `pmtiles://${ORIGEN}${c.pmtiles}`, attribution: c.fuente })
+          map.addSource(`cap-${c.id}`, { type: 'vector', url: urlTiles(c.pmtiles), attribution: c.fuente })
           if (c.tipo_dibujo === 'punto') {
             map.addLayer({ id: lineId, type: 'circle', source: `cap-${c.id}`, 'source-layer': c.capa_fuente,
               paint: {
@@ -364,7 +369,7 @@ export default function MapaML({
       </div>
 
       {pesos && onPesos && (riesgoActivo === 'triangulado' || riesgoActivo === 'cuadrante') && (
-        <PanelPesos pesos={pesos} onCambio={onPesos} />
+        <PanelPesos pesos={pesos} onCambio={onPesos} escenario={escenario} onEscenario={onEscenario} />
       )}
 
       <button className={`map-layers-btn ${panelAbierto ? 'active' : ''}`} onClick={() => setPanelAbierto(v => !v)} title="Capas del mapa">

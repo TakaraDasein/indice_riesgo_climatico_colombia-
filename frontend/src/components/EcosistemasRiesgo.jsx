@@ -21,7 +21,7 @@ export default function EcosistemasRiesgo() {
   if (!data) return <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Cargando…</div>
   const col = c => (
     <button className={`eco-col ${orden === c ? 'on' : ''}`} onClick={() => setOrden(c)}>
-      {{ focos_2024: 'Focos 2024', focos_total: 'Focos 2012–24', dens_1000km2_anio: 'Densidad', tendencia_pct: 'Tendencia' }[c]}
+      {{ focos_2024: 'Focos 2024', focos_total: `Focos ${data.periodo ?? '2012–2024'}`, dens_1000km2_anio: 'Densidad', tendencia_pct: 'Tendencia' }[c]}
     </button>
   )
   return (
@@ -34,7 +34,7 @@ export default function EcosistemasRiesgo() {
       <div className="eco-tabla">
         <div className="eco-fila eco-cab">
           <span>{vista === 'paramos' ? 'Páramo' : 'Área protegida · categoría'}</span><span>Focos 2024</span>
-          <span>Focos 2012–24</span><span>/1.000 km²/año</span><span>2019–24 vs 2012–18</span><span>Municipios</span>
+          <span>Focos {data.periodo}</span><span>/1.000 km²/año</span><span>2019+ vs 2012–18</span><span>Municipios</span>
         </div>
         {filas.map(f => (
           <div key={f.nombre} className="eco-fila">
@@ -49,7 +49,7 @@ export default function EcosistemasRiesgo() {
           </div>
         ))}
       </div>
-      <div className="lt-pie">{data.fuentes} Tendencia: media anual 2019–2024 frente a 2012–2018.</div>
+      <div className="lt-pie">{data.fuentes} Tendencia: media anual desde 2019 frente a 2012–2018.</div>
     </div>
   )
 }

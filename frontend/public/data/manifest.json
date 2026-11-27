@@ -1,7 +1,7 @@
 {
  "version": "2026-11-27",
  "descripcion": "Base de datos estática de la plataforma. Se regenera con `make` y solo cambia cuando avanza el proyecto; el sitio no consulta servicios externos.",
- "total_bytes": 331242423,
+ "total_bytes": 338867997,
  "series_municipales": 1122,
  "archivos": [
   {
@@ -21,8 +21,13 @@
   },
   {
    "ruta": "/data/ecosistemas_riesgo.json",
-   "bytes": 79106,
-   "sha256": "44bce5a90e949de3"
+   "bytes": 79095,
+   "sha256": "4425083f84d21661"
+  },
+  {
+   "ruta": "/data/fuentes.json",
+   "bytes": 17661,
+   "sha256": "791264f5d5dffa84"
   },
   {
    "ruta": "/data/leyendas/bosque.json",
@@ -56,8 +61,8 @@
   },
   {
    "ruta": "/data/municipios.geojson",
-   "bytes": 4857437,
-   "sha256": "3ab5a82174a57b77"
+   "bytes": 5266539,
+   "sha256": "580f3db90c7ec709"
   },
   {
    "ruta": "/data/stats.json",
@@ -111,8 +116,8 @@
   },
   {
    "ruta": "/tiles/focos_calor.pmtiles",
-   "bytes": 22434640,
-   "sha256": "0d941da32b747127"
+   "bytes": 29633462,
+   "sha256": "7ea0435f61ec0417"
   },
   {
    "ruta": "/tiles/humedales.pmtiles",

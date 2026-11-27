@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
+import FichaImprimible from './FichaImprimible'
 import {
   Zap, Waves, Mountain, Flame, Sun, Wind, X, Triangle, Users, Thermometer, ShieldAlert, Leaf, Gauge, Target,
   MapPin, BarChart2, Check, Table2, Download, ChevronDown, ChevronUp,
@@ -507,6 +508,11 @@ export default function FichaMunicipio({
   }, [municipio, tabActivo])
 
   // ── Comparación multi-municipio ───────────────────────────
+  const [imprimiendo, setImprimiendo] = useState(false)
+  const alListo = useCallback(() => {
+    // espera un cuadro para que el portal se pinte antes de abrir el diálogo de impresión
+    requestAnimationFrame(() => { window.print(); setImprimiendo(false) })
+  }, [])
   const isInComparar = municipio
     ? municipiosComparar.some(m => String(m.cod_municipio) === String(municipio.cod_municipio))
     : false
@@ -581,6 +587,13 @@ export default function FichaMunicipio({
                     DIVIPOLA: {String(municipio.cod_municipio).padStart(5, '0')}
                   </span>
                 )}
+                {/* Ficha PDF */}
+                {municipio.A != null && (
+                  <button className="ficha-pdf-btn" onClick={() => setImprimiendo(true)} title="Descargar ficha para la alcaldía (Guardar como PDF)">
+                    <Download size={11} /> PDF
+                  </button>
+                )}
+                {imprimiendo && <FichaImprimible m={municipio} onListo={alListo} />}
                 {/* Botón comparar */}
                 <button
                   onClick={() => onToggleComparar && onToggleComparar(municipio)}

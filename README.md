@@ -43,6 +43,17 @@ frontend/public/
 
 El sitio no consulta servicios externos. `data/manifest.json` registra la versión y el inventario (tamaño y hash) de cada archivo. Para actualizar: `make` (reanudable), commit y deploy.
 
+## Actualización y despliegue
+
+```bash
+make actualizar   # refresca fuentes que cambian (UNGRD/OCHA, FIRMS, NOAA, GLIDE, IFRC, HeiGIT) y recalcula
+```
+Automático: `.github/workflows/actualizar-datos.yml` (mensual) abre un Pull Request con los datos nuevos.
+
+Vercel: `vercel.json` compila `frontend/` y sirve `frontend/dist`. Si el plan limita el tamaño de los
+estáticos, aloja `frontend/public/tiles/*.pmtiles` en un bucket con CORS + Range y define
+`VITE_TILES_BASE` (ver `frontend/.env.example`).
+
 ## Frontend
 
 ```bash

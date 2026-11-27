@@ -8,7 +8,7 @@ import DocumentacionModal from './components/DocumentacionModal'
 import FiltrosActivos from './components/FiltrosActivos'
 import PanelInferior from './components/PanelInferior'
 import { useMapData } from './hooks/useMapData'
-import { PESOS_DEFECTO, recalcularAEVC } from './utils/indiceAEVC'
+import { PESOS_DEFECTO, recalcularAEVC, aplicarEscenario } from './utils/indiceAEVC'
 
 const INITIAL_FILTROS = {
   rango: [0, 5],
@@ -33,7 +33,11 @@ export default function App() {
   const { geojson: geojsonBase, stats, departamentos, loading, error, refetch } = useMapData()
   // Pesos del índice A·E·V·C editables por el usuario (recalculo en el navegador)
   const [pesos, setPesos] = useState(PESOS_DEFECTO)
-  const geojson = useMemo(() => recalcularAEVC(geojsonBase, pesos), [geojsonBase, pesos])
+  // Escenario climático: 'actual' | '2040' | '2100' (los pesos personalizados aplican solo al actual)
+  const [escenario, setEscenario] = useState('actual')
+  const geojson = useMemo(() => escenario === 'actual'
+    ? recalcularAEVC(geojsonBase, pesos)
+    : aplicarEscenario(geojsonBase, escenario), [geojsonBase, pesos, escenario])
 
   // ── Handlers ──────────────────────────────────────────────
   const handleSelectMunicipio = useCallback((props) => {
@@ -232,6 +236,8 @@ export default function App() {
             <MapaML
               pesos={pesos}
               onPesos={setPesos}
+              escenario={escenario}
+              onEscenario={setEscenario}
               geojson={geojson}
               riesgoActivo={riesgoActivo}
               mapMode={mapMode}

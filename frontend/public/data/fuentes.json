@@ -1,0 +1,856 @@
+{
+ "metodo": {
+  "correlacion": "ρ de Spearman (correlación de rangos), bilateral; IC 95 % por bootstrap percentil (1000 réplicas, semilla 42). Interpretación de |ρ|: < 0,1 nula · 0,1–0,3 débil · 0,3–0,5 moderada · ≥ 0,5 fuerte. Con n ≈ 1.122 casi todo ρ ≠ 0 tiene p < 0,05: importa la magnitud, no solo la significancia.",
+  "auc": "AUC-ROC: probabilidad de que un municipio con ≥ 1 emergencia del tipo tenga mayor valor en la capa física que uno sin emergencias (0,5 = azar). IC 95 % bootstrap.",
+  "vs_componente": "Correlación del indicador con su componente (A, E, V o C): mide cuánto aporta.",
+  "vs_riesgo": "Correlación con el riesgo final R_aj (para la capacidad se invierte el signo: más capacidad = menos riesgo).",
+  "vs_inform": "Correlación con el componente equivalente del INFORM Colombia (OCHA, insumos PNUD/DNP/DANE)."
+ },
+ "indicadores": [
+  {
+   "indicador": "tasa_climaticos",
+   "nombre": "Emergencias UNGRD por habitante",
+   "fuente": "UNGRD · OCHA/HDX · datos.gov.co",
+   "periodo": "2016–2026",
+   "escala": "municipal",
+   "url": "https://data.humdata.org/dataset/colombia-desastres-naturales",
+   "componente": "Amenaza",
+   "peso": 0.2,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.443,
+    "p": 3.9996298578106006e-55,
+    "ic95": [
+     0.397,
+     0.49
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": -0.078,
+    "p": 0.009010671332012514,
+    "ic95": [
+     -0.132,
+     -0.019
+    ],
+    "n": 1122,
+    "fuerza": "nula"
+   },
+   "vs_inform": {
+    "rho": -0.439,
+    "p": 4.6091261536596314e-54,
+    "ic95": [
+     -0.49,
+     -0.386
+    ],
+    "n": 1122,
+    "fuerza": "moderada",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "afectados_por_1000hab_anio",
+   "nombre": "Personas afectadas UNGRD por habitante",
+   "fuente": "UNGRD · OCHA/HDX",
+   "periodo": "2016–2026",
+   "escala": "municipal",
+   "url": "https://www.datos.gov.co/d/2343-nuqp",
+   "componente": "Amenaza",
+   "peso": 0.1,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.622,
+    "p": 4.443961140017441e-121,
+    "ic95": [
+     0.579,
+     0.659
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.592,
+    "p": 7.307679257537138e-107,
+    "ic95": [
+     0.545,
+     0.635
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_inform": {
+    "rho": 0.129,
+    "p": 1.5011920237353105e-05,
+    "ic95": [
+     0.068,
+     0.187
+    ],
+    "n": 1122,
+    "fuerza": "débil",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "mm_pct_alta_muy_alta",
+   "nombre": "Amenaza por movimientos en masa (% área alta/muy alta)",
+   "fuente": "Servicio Geológico Colombiano",
+   "periodo": "2015",
+   "escala": "1:100.000",
+   "url": "https://geoportal.sgc.gov.co",
+   "componente": "Amenaza",
+   "peso": 0.15,
+   "cobertura": 1121,
+   "imputados": 1,
+   "vs_componente": {
+    "rho": 0.264,
+    "p": 2.1263939223486648e-19,
+    "ic95": [
+     0.211,
+     0.319
+    ],
+    "n": 1121,
+    "fuerza": "débil"
+   },
+   "vs_riesgo": {
+    "rho": -0.247,
+    "p": 4.4638635906118634e-17,
+    "ic95": [
+     -0.304,
+     -0.185
+    ],
+    "n": 1121,
+    "fuerza": "débil"
+   },
+   "vs_inform": {
+    "rho": -0.095,
+    "p": 0.0013966100405463145,
+    "ic95": [
+     -0.155,
+     -0.037
+    ],
+    "n": 1121,
+    "fuerza": "nula",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "pct_inundada_max",
+   "nombre": "Área inundada La Niña 2010–11 / 2020–22",
+   "fuente": "IDEAM",
+   "periodo": "2011, 2022",
+   "escala": "1:100.000",
+   "url": "https://visualizador.ideam.gov.co/gisserver/rest/services/Amenaza_Ambiental",
+   "componente": "Amenaza",
+   "peso": 0.15,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.391,
+    "p": 3.0228151302227424e-42,
+    "ic95": [
+     0.341,
+     0.441
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.588,
+    "p": 2.481425058249737e-105,
+    "ic95": [
+     0.549,
+     0.629
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_inform": {
+    "rho": 0.167,
+    "p": 1.804998299278619e-08,
+    "ic95": [
+     0.11,
+     0.226
+    ],
+    "n": 1122,
+    "fuerza": "débil",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "focos_dens_1000km2_anio",
+   "nombre": "Densidad de focos de calor",
+   "fuente": "NASA FIRMS VIIRS S-NPP",
+   "periodo": "2012–2024",
+   "escala": "375 m",
+   "url": "https://firms.modaps.eosdis.nasa.gov/country/",
+   "componente": "Amenaza",
+   "peso": 0.1,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.365,
+    "p": 9.383837781655888e-37,
+    "ic95": [
+     0.312,
+     0.415
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.457,
+    "p": 5.215680771203559e-59,
+    "ic95": [
+     0.397,
+     0.513
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   },
+   "vs_inform": {
+    "rho": 0.23,
+    "p": 7.0608400440880205e-15,
+    "ic95": [
+     0.172,
+     0.283
+    ],
+    "n": 1122,
+    "fuerza": "débil",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "pdsi_pct_meses_sequia",
+   "nombre": "Meses en sequía severa (PDSI ≤ −3)",
+   "fuente": "TerraClimate (U. Idaho)",
+   "periodo": "2000–2024",
+   "escala": "~4 km",
+   "url": "https://www.climatologylab.org/terraclimate.html",
+   "componente": "Amenaza",
+   "peso": 0.1,
+   "cobertura": 1120,
+   "imputados": 2,
+   "vs_componente": {
+    "rho": 0.363,
+    "p": 3.898332229995769e-36,
+    "ic95": [
+     0.313,
+     0.413
+    ],
+    "n": 1120,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.213,
+    "p": 5.288976093065238e-13,
+    "ic95": [
+     0.153,
+     0.272
+    ],
+    "n": 1120,
+    "fuerza": "débil"
+   },
+   "vs_inform": {
+    "rho": 0.182,
+    "p": 7.935562592695781e-10,
+    "ic95": [
+     0.125,
+     0.239
+    ],
+    "n": 1120,
+    "fuerza": "débil",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "tmax_tendencia_decada",
+   "nombre": "Tendencia de temperatura máxima",
+   "fuente": "TerraClimate (U. Idaho)",
+   "periodo": "1991–2024",
+   "escala": "~4 km",
+   "url": "https://www.climatologylab.org/terraclimate.html",
+   "componente": "Amenaza",
+   "peso": 0.1,
+   "cobertura": 1120,
+   "imputados": 2,
+   "vs_componente": {
+    "rho": 0.523,
+    "p": 8.213368330442418e-80,
+    "ic95": [
+     0.478,
+     0.568
+    ],
+    "n": 1120,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.41,
+    "p": 1.1715075709361058e-46,
+    "ic95": [
+     0.359,
+     0.459
+    ],
+    "n": 1120,
+    "fuerza": "moderada"
+   },
+   "vs_inform": {
+    "rho": 0.28,
+    "p": 1.4915102598041818e-21,
+    "ic95": [
+     0.226,
+     0.331
+    ],
+    "n": 1120,
+    "fuerza": "débil",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "ppt_max_mensual",
+   "nombre": "Precipitación máxima mensual",
+   "fuente": "TerraClimate (U. Idaho)",
+   "periodo": "1991–2020",
+   "escala": "~4 km",
+   "url": "https://www.climatologylab.org/terraclimate.html",
+   "componente": "Amenaza",
+   "peso": 0.1,
+   "cobertura": 1120,
+   "imputados": 2,
+   "vs_componente": {
+    "rho": 0.406,
+    "p": 9.440116430780132e-46,
+    "ic95": [
+     0.357,
+     0.454
+    ],
+    "n": 1120,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.236,
+    "p": 1.3722439600123674e-15,
+    "ic95": [
+     0.179,
+     0.293
+    ],
+    "n": 1120,
+    "fuerza": "débil"
+   },
+   "vs_inform": {
+    "rho": 0.022,
+    "p": 0.46911599328971904,
+    "ic95": [
+     -0.037,
+     0.079
+    ],
+    "n": 1120,
+    "fuerza": "nula",
+    "variable_inform": "Amenaza Natural"
+   }
+  },
+  {
+   "indicador": "log_pob_2025",
+   "nombre": "Población 2025 (log)",
+   "fuente": "DANE · proyecciones CNPV 2018",
+   "periodo": "2025",
+   "escala": "municipal",
+   "url": "https://www.dane.gov.co/index.php/estadisticas-por-tema/demografia-y-poblacion/proyecciones-de-poblacion",
+   "componente": "Exposición",
+   "peso": 0.3,
+   "cobertura": 1121,
+   "imputados": 1,
+   "vs_componente": {
+    "rho": 0.678,
+    "p": 4.930784069694937e-152,
+    "ic95": [
+     0.644,
+     0.71
+    ],
+    "n": 1121,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.21,
+    "p": 1.3615554384097546e-12,
+    "ic95": [
+     0.15,
+     0.263
+    ],
+    "n": 1121,
+    "fuerza": "débil"
+   }
+  },
+  {
+   "indicador": "pct_pob_inundada",
+   "nombre": "Población en áreas inundadas",
+   "fuente": "WorldPop 2020 ∩ IDEAM",
+   "periodo": "2020",
+   "escala": "1 km",
+   "url": "https://www.worldpop.org",
+   "componente": "Exposición",
+   "peso": 0.25,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.743,
+    "p": 2.2539891736730824e-197,
+    "ic95": [
+     0.716,
+     0.768
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.621,
+    "p": 1.2667815910611993e-120,
+    "ic95": [
+     0.578,
+     0.66
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   }
+  },
+  {
+   "indicador": "exp_ecosistemica",
+   "nombre": "Exposición ecosistémica (RUNAP, páramo, Ramsar, humedal)",
+   "fuente": "MinAmbiente/SIAC · IAvH · PNN",
+   "periodo": "2020–2026",
+   "escala": "1:25.000–1:100.000",
+   "url": "https://siac-datosabiertos-mads.hub.arcgis.com",
+   "componente": "Exposición",
+   "peso": 0.25,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.607,
+    "p": 6.664186174550568e-114,
+    "ic95": [
+     0.568,
+     0.647
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.405,
+    "p": 1.2309741223844663e-45,
+    "ic95": [
+     0.348,
+     0.459
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   }
+  },
+  {
+   "indicador": "pct_territorio_etnico",
+   "nombre": "Resguardos y consejos comunitarios",
+   "fuente": "Agencia Nacional de Tierras vía SIAC",
+   "periodo": "2024",
+   "escala": "predial",
+   "url": "https://siac-datosabiertos-mads.hub.arcgis.com",
+   "componente": "Exposición",
+   "peso": 0.2,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.496,
+    "p": 1.182383188576737e-70,
+    "ic95": [
+     0.453,
+     0.534
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.433,
+    "p": 1.7826921295004536e-52,
+    "ic95": [
+     0.387,
+     0.479
+    ],
+    "n": 1122,
+    "fuerza": "moderada"
+   }
+  },
+  {
+   "indicador": "ipm_total",
+   "nombre": "Índice de Pobreza Multidimensional",
+   "fuente": "DANE · Censo 2018",
+   "periodo": "2018",
+   "escala": "municipal",
+   "url": "https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-multidimensional",
+   "componente": "Vulnerabilidad",
+   "peso": 0.4,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.842,
+    "p": 1.0161002261516737e-302,
+    "ic95": [
+     0.825,
+     0.856
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.712,
+    "p": 3.2686968748329884e-174,
+    "ic95": [
+     0.683,
+     0.739
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_inform": {
+    "rho": 0.821,
+    "p": 3.3965191872001325e-275,
+    "ic95": [
+     0.794,
+     0.844
+    ],
+    "n": 1122,
+    "fuerza": "fuerte",
+    "variable_inform": "Vulnerabilidad"
+   }
+  },
+  {
+   "indicador": "pct_rural",
+   "nombre": "Población rural",
+   "fuente": "DANE",
+   "periodo": "2025",
+   "escala": "municipal",
+   "url": "https://www.dane.gov.co",
+   "componente": "Vulnerabilidad",
+   "peso": 0.15,
+   "cobertura": 1121,
+   "imputados": 1,
+   "vs_componente": {
+    "rho": 0.418,
+    "p": 1.4165982986260156e-48,
+    "ic95": [
+     0.366,
+     0.466
+    ],
+    "n": 1121,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.15,
+    "p": 4.2351913758057027e-07,
+    "ic95": [
+     0.089,
+     0.208
+    ],
+    "n": 1121,
+    "fuerza": "débil"
+   },
+   "vs_inform": {
+    "rho": 0.423,
+    "p": 7.802377435607731e-50,
+    "ic95": [
+     0.366,
+     0.47
+    ],
+    "n": 1121,
+    "fuerza": "moderada",
+    "variable_inform": "Vulnerabilidad"
+   }
+  },
+  {
+   "indicador": "tcncc_sensibilidad",
+   "nombre": "Sensibilidad al cambio climático",
+   "fuente": "IDEAM · TCNCC",
+   "periodo": "2017",
+   "escala": "municipal",
+   "url": "http://www.cambioclimatico.gov.co/3ra-comunicacion-cambio-climatico",
+   "componente": "Vulnerabilidad",
+   "peso": 0.25,
+   "cobertura": 1121,
+   "imputados": 1,
+   "vs_componente": {
+    "rho": 0.158,
+    "p": 1.0527331879862599e-07,
+    "ic95": [
+     0.101,
+     0.215
+    ],
+    "n": 1121,
+    "fuerza": "débil"
+   },
+   "vs_riesgo": {
+    "rho": 0.058,
+    "p": 0.053847888589823756,
+    "ic95": [
+     -0.001,
+     0.116
+    ],
+    "n": 1121,
+    "fuerza": "nula"
+   },
+   "vs_inform": {
+    "rho": -0.161,
+    "p": 6.133925338628621e-08,
+    "ic95": [
+     -0.224,
+     -0.101
+    ],
+    "n": 1121,
+    "fuerza": "débil",
+    "variable_inform": "Vulnerabilidad"
+   }
+  },
+  {
+   "indicador": "deficit_hidrico",
+   "nombre": "Déficit hídrico climático",
+   "fuente": "TerraClimate (U. Idaho)",
+   "periodo": "1991–2020",
+   "escala": "~4 km",
+   "url": "https://www.climatologylab.org/terraclimate.html",
+   "componente": "Vulnerabilidad",
+   "peso": 0.2,
+   "cobertura": 1120,
+   "imputados": 2,
+   "vs_componente": {
+    "rho": 0.335,
+    "p": 7.630179294634331e-31,
+    "ic95": [
+     0.279,
+     0.389
+    ],
+    "n": 1120,
+    "fuerza": "moderada"
+   },
+   "vs_riesgo": {
+    "rho": 0.242,
+    "p": 2.2809144261576283e-16,
+    "ic95": [
+     0.179,
+     0.304
+    ],
+    "n": 1120,
+    "fuerza": "débil"
+   },
+   "vs_inform": {
+    "rho": 0.018,
+    "p": 0.5561764440369961,
+    "ic95": [
+     -0.046,
+     0.08
+    ],
+    "n": 1120,
+    "fuerza": "nula",
+    "variable_inform": "Vulnerabilidad"
+   }
+  },
+  {
+   "indicador": "mdm",
+   "nombre": "Medición de Desempeño Municipal",
+   "fuente": "DNP",
+   "periodo": "2020",
+   "escala": "municipal",
+   "url": "https://www.datos.gov.co/d/nkjx-rsq7",
+   "componente": "Capacidad",
+   "peso": 0.45,
+   "cobertura": 1101,
+   "imputados": 21,
+   "vs_componente": {
+    "rho": 0.832,
+    "p": 5.3152409480831327e-284,
+    "ic95": [
+     0.813,
+     0.85
+    ],
+    "n": 1101,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.529,
+    "p": 1.6364604746995297e-80,
+    "ic95": [
+     0.483,
+     0.576
+    ],
+    "n": 1101,
+    "fuerza": "fuerte"
+   },
+   "vs_inform": {
+    "rho": 0.34,
+    "p": 2.754659852987086e-31,
+    "ic95": [
+     0.284,
+     0.394
+    ],
+    "n": 1101,
+    "fuerza": "moderada",
+    "variable_inform": "Falta de Capacidad de Respuesta"
+   }
+  },
+  {
+   "indicador": "tcncc_capacidad",
+   "nombre": "Capacidad adaptativa al cambio climático",
+   "fuente": "IDEAM · TCNCC",
+   "periodo": "2017",
+   "escala": "municipal",
+   "url": "http://www.cambioclimatico.gov.co/3ra-comunicacion-cambio-climatico",
+   "componente": "Capacidad",
+   "peso": 0.3,
+   "cobertura": 1121,
+   "imputados": 1,
+   "vs_componente": {
+    "rho": 0.607,
+    "p": 1.3127964667984405e-113,
+    "ic95": [
+     0.567,
+     0.642
+    ],
+    "n": 1121,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.512,
+    "p": 4.4334008607931554e-76,
+    "ic95": [
+     0.468,
+     0.556
+    ],
+    "n": 1121,
+    "fuerza": "fuerte"
+   },
+   "vs_inform": {
+    "rho": 0.103,
+    "p": 0.0005314527238684,
+    "ic95": [
+     0.04,
+     0.162
+    ],
+    "n": 1121,
+    "fuerza": "débil",
+    "variable_inform": "Falta de Capacidad de Respuesta"
+   }
+  },
+  {
+   "indicador": "pct_pob_hospital_1h",
+   "nombre": "Población a ≤ 1 h de hospital",
+   "fuente": "HeiGIT (OSM + WorldPop) vía HDX",
+   "periodo": "2026",
+   "escala": "municipal",
+   "url": "https://data.humdata.org/dataset/colombia---risk-assessment-indicators",
+   "componente": "Capacidad",
+   "peso": 0.25,
+   "cobertura": 1122,
+   "imputados": 0,
+   "vs_componente": {
+    "rho": 0.692,
+    "p": 1.1405986662724228e-160,
+    "ic95": [
+     0.66,
+     0.72
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_riesgo": {
+    "rho": 0.675,
+    "p": 7.824967290464101e-150,
+    "ic95": [
+     0.641,
+     0.707
+    ],
+    "n": 1122,
+    "fuerza": "fuerte"
+   },
+   "vs_inform": {
+    "rho": 0.408,
+    "p": 2.4469018484195306e-46,
+    "ic95": [
+     0.359,
+     0.455
+    ],
+    "n": 1122,
+    "fuerza": "moderada",
+    "variable_inform": "Falta de Capacidad de Respuesta"
+   }
+  }
+ ],
+ "auc_amenazas": [
+  {
+   "capa": "Amenaza por movimientos en masa (% área alta/muy alta)",
+   "fuente": "Servicio Geológico Colombiano",
+   "emergencia": "mov_masa",
+   "positivos": 829,
+   "auc": 0.772,
+   "ic95": [
+    0.739,
+    0.803
+   ],
+   "n": 1122
+  },
+  {
+   "capa": "Densidad de focos de calor",
+   "fuente": "NASA FIRMS VIIRS S-NPP",
+   "emergencia": "incendio_forestal",
+   "positivos": 1019,
+   "auc": 0.7,
+   "ic95": [
+    0.63,
+    0.767
+   ],
+   "n": 1122
+  },
+  {
+   "capa": "Área inundada La Niña 2010–11 / 2020–22",
+   "fuente": "IDEAM",
+   "emergencia": "inundacion",
+   "positivos": 998,
+   "auc": 0.601,
+   "ic95": [
+    0.552,
+    0.653
+   ],
+   "n": 1122
+  },
+  {
+   "capa": "Meses en sequía severa (PDSI ≤ −3)",
+   "fuente": "TerraClimate (U. Idaho)",
+   "emergencia": "sequia",
+   "positivos": 404,
+   "auc": 0.593,
+   "ic95": [
+    0.558,
+    0.628
+   ],
+   "n": 1122
+  }
+ ],
+ "globales": {
+  "inform": {
+   "rho": 0.562,
+   "p": 3.014667867595155e-94,
+   "ic95": [
+    0.52,
+    0.602
+   ],
+   "n": 1122,
+   "fuerza": "fuerte"
+  },
+  "tcncc": {
+   "rho": 0.107,
+   "p": 0.0003372175370090837,
+   "ic95": [
+    0.045,
+    0.166
+   ],
+   "n": 1121,
+   "fuerza": "débil"
+  }
+ }
+}

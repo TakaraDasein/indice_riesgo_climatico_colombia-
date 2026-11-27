@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TablaFuentes from './TablaFuentes'
 import {
   X, ChevronDown, ChevronRight,
   Zap, Users, Thermometer, Ruler, Database, HelpCircle, Settings, Triangle,
@@ -192,10 +193,10 @@ export default function DocumentacionModal({ open, onClose }) {
           </div>
           <div style={{ flex: 1 }}>
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
-              Índice de Riesgo Climático Triangulado
+              Índice de Priorización Climática A·E·V·C
             </h2>
             <p style={{ margin: '3px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
-              Documentación metodológica · Colombia 1122 municipios · v2.0
+              Documentación metodológica · Colombia 1122 municipios · v3.0 (IPCC AR6)
             </p>
           </div>
           <button
@@ -344,82 +345,8 @@ export default function DocumentacionModal({ open, onClose }) {
           )}
 
           {/* ── FUENTES ── */}
-          {seccion === 'fuentes' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {[
-                {
-                  sigla: 'UNGRD',
-                  nombre: 'Unidad Nacional para la Gestión del Riesgo de Desastres',
-                  dataset: 'Emergencias y desastres — datos.gov.co',
-                  id: 'wwkg-r6te',
-                  cobertura: '51.698 eventos únicos 2016–oct. 2026',
-                  variables: 'Tipo de evento, DIVIPOLA, municipio, departamento, fecha',
-                  color: '#9c9483',
-                  Icon: Zap,
-                  limitacion: 'Solo registra eventos reportados al sistema. Municipios sin reporte pueden tener exposición real no capturada.',
-                },
-                {
-                  sigla: 'DANE',
-                  nombre: 'Departamento Administrativo Nacional de Estadística',
-                  dataset: 'IPM Censal 2018 — Pobreza Multidimensional Municipal',
-                  id: 'Hoja: 4_IPM Mpio dominios',
-                  cobertura: '1122 municipios (43 con datos suprimidos)',
-                  variables: 'DIVIPOLA, IPM Total, IPM Cabecera, IPM Rural',
-                  color: '#808070',
-                  Icon: Users,
-                  limitacion: 'Dato puntual del Censo 2018 — no refleja cambios por ETCR, pandemia ni inversión posterior.',
-                },
-                {
-                  sigla: 'IDEAM',
-                  nombre: 'Instituto de Hidrología, Meteorología y Estudios Ambientales',
-                  dataset: 'Normales Climatológicas de Colombia',
-                  id: 'nsz2-kzcq (datos.gov.co)',
-                  cobertura: '356 municipios con estaciones activas',
-                  variables: 'Municipio, departamento, temperatura media anual (°C)',
-                  color: '#c07040',
-                  Icon: Thermometer,
-                  limitacion: '766 municipios sin estación → imputados con media nacional. Sesgo importante en regiones de variabilidad altitudinal alta.',
-                },
-              ].map(f => (
-                <div key={f.sigla} style={{
-                  background: 'var(--bg-elevated)',
-                  border: `1px solid ${f.color}33`,
-                  borderRadius: 10, padding: 14,
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <f.Icon size={18} strokeWidth={1.5} color={f.color} />
-                    <div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: f.color }}>{f.sigla}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{f.nombre}</div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12 }}>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <span style={{ color: 'var(--text-muted)', minWidth: 80 }}>Dataset</span>
-                      <span style={{ color: 'var(--text-secondary)' }}>{f.dataset}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <span style={{ color: 'var(--text-muted)', minWidth: 80 }}>ID / Hoja</span>
-                      <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>{f.id}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <span style={{ color: 'var(--text-muted)', minWidth: 80 }}>Cobertura</span>
-                      <span style={{ color: 'var(--text-secondary)' }}>{f.cobertura}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <span style={{ color: 'var(--text-muted)', minWidth: 80 }}>Variables</span>
-                      <span style={{ color: 'var(--text-secondary)' }}>{f.variables}</span>
-                    </div>
-                  </div>
-                  <div style={{ marginTop: 10, padding: '7px 10px', background: 'var(--bg-surface)', borderLeft: '2px solid var(--border-strong)', borderRadius: '0 6px 6px 0', fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    <strong style={{ color: 'var(--text-secondary)' }}>Limitación: </strong>{f.limitacion}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          {seccion === 'fuentes' && <TablaFuentes />}
 
-          {/* ── FAQ ── */}
           {seccion === 'faq' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {PREGUNTAS.map((item, i) => (
@@ -542,8 +469,8 @@ export default function DocumentacionModal({ open, onClose }) {
           background: 'var(--bg-elevated)', flexShrink: 0,
           fontSize: 11, color: 'var(--text-disabled)',
         }}>
-          <span>Fuentes: UNGRD · DANE Censo 2018 · IDEAM Normales Climatológicas</span>
-          <span>Colombia · 1122 municipios · v2.0</span>
+          <span>19 indicadores · 14 fuentes oficiales y de cooperación · ver pestaña Fuentes</span>
+          <span>Colombia · 1122 municipios · v3.0</span>
         </div>
       </div>
     </div>

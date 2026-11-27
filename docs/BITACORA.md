@@ -238,3 +238,46 @@ Luego se commitea `frontend/public/` (datos + tiles) y se despliega.
 ### Pendiente
 - [ ] Solicitar un `appname` a ReliefWeb para incorporar sus reportes de situación.
 - [ ] FAO DIEM (departamental) como contexto de vulnerabilidad agropecuaria.
+
+---
+
+## 2026-11-27 · Fase 5 — Estadística por fuente, escenarios, ficha PDF, actualización y despliegue
+
+### Estadística por fuente (pedido)
+- `p86_estadisticas.py` calcula para cada uno de los 19 indicadores:
+  - cobertura e imputados;
+  - **ρ de Spearman con IC 95 % bootstrap** (1.000 réplicas) frente a su componente, al riesgo final y al INFORM Colombia;
+  - el **AUC** de las capas físicas frente a las emergencias de su tipo.
+- Se publica en `data/fuentes.json` (interfaz: Documentación → Fuentes), en [reportes/estadisticas_fuentes.md](reportes/estadisticas_fuentes.md) y en el resumen de [FUENTES.md](FUENTES.md).
+- **Lecturas:**
+  - La tasa de emergencias por habitante se correlaciona **negativamente** con el INFORM (ρ = −0,44): es el sesgo de reporte.
+  - La sensibilidad TCNCC aporta poco (ρ = 0,16) y contradice la vulnerabilidad del INFORM. **Recomendación pendiente de decisión:** revisar su peso.
+
+### Escenarios climáticos (`p88_escenarios.py`)
+- Escenarios multimodelo del IDEAM (referencia 1971–2000): ΔT y % de precipitación para 2011–2040 y 2071–2100, promediados por área en cada municipio.
+- El índice se recalcula **sustituyendo** las señales climáticas observadas de A por las proyectadas.
+- Resultados:
+  - **+1,5 °C (2011–2040) y +3,2 °C (2071–2100)** de media; 397 municipios con menos del 90 % de la lluvia histórica.
+  - La priorización es estable (ρ = 0,99): 11–12 municipios entran o salen de P1. Los que más suben son andinos de Nariño, Santander y Boyacá.
+- En la UI: selector **Actual / 2011–40 / 2071–2100** en el panel del índice, e indicador "Calentamiento 2071–2100". Reporte: [reportes/escenarios.md](reportes/escenarios.md).
+- Limitaciones: clases gruesas y escenarios anteriores a CMIP6; solo cambia la amenaza.
+
+### Ficha municipal en PDF (`FichaImprimible.jsx`)
+- Botón "PDF" en la ficha → informe A4 (vista de impresión, "Guardar como PDF"). Funciona en un sitio estático, sin servidor.
+- Contenido:
+  - cuadrante, acción y ranking;
+  - barras A/E/V/C, escenarios y 11 indicadores con fuente;
+  - orientaciones por componente dominante y fuentes de financiamiento (FNGRD, SGR, Fondo Adaptación, CAR, PSA, fondos climáticos);
+  - eventos históricos del municipio y aviso de que no reemplaza los estudios del POT/PMGRD.
+- Verificado con Sucre (Sucre): una página A4.
+
+### Actualización automática
+- `pipeline/actualizar.py` invalida **solo** los cachés de fuentes que cambian (lista explícita de archivos); `make actualizar` = eso + `make all`.
+- FIRMS detecta los años publicados (se agregó **2025**: 1,41 M focos en total). Con 2025, las tendencias de los páramos se recalcularon: El Cocuy +171 %, Tota +105 %.
+- Si faltan los XLS UNGRD (no se versionan), 2023–2024 se toman de `rgre-6ak4`.
+- **GitHub Actions** `.github/workflows/actualizar-datos.yml`: el día 5 de cada mes (o manualmente) corre `make actualizar` y las validaciones, y **abre un Pull Request** con los datos nuevos para revisión. Requiere activar "Allow GitHub Actions to create and approve pull requests".
+
+### Despliegue (Vercel)
+- `vercel.json`: caché de 1 día con revalidación para `/tiles`, `/data` y `/fonts`, y CORS en `/tiles`.
+- **Tamaño:** la base estática pesa ~331 MB. Los límites de Vercel ([docs](https://vercel.com/docs/limits)) indican 100 MB de archivos estáticos en Hobby y 1 GB en Pro. En Hobby, alojar los `.pmtiles` aparte (Cloudflare R2, S3) y definir `VITE_TILES_BASE` en el build (ver `frontend/.env.example`); el servidor debe permitir CORS y `Range`.
+- **Seguridad:** la URL del remoto `origin` contiene un token personal de GitHub en texto plano. Hay que revocarlo y quitarlo de la URL.

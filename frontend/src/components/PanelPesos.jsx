@@ -13,7 +13,13 @@ const CONTROLES = [
   { k: 'alfa', label: 'Efecto de la capacidad (α)', min: 0, max: 1, step: 0.05, ayuda: 'Cuánto reduce el riesgo una mayor capacidad (MDM + TCNCC)' },
 ]
 
-export default function PanelPesos({ pesos, onCambio }) {
+const ESCENARIOS = [
+  { id: 'actual', label: 'Actual' },
+  { id: '2040', label: '2011–40' },
+  { id: '2100', label: '2071–2100' },
+]
+
+export default function PanelPesos({ pesos, onCambio, escenario = 'actual', onEscenario }) {
   const total = pesos.A + pesos.E + pesos.V || 1
   const [abierto, setAbierto] = useState(false)
   return (
@@ -30,7 +36,18 @@ export default function PanelPesos({ pesos, onCambio }) {
           </button>
         )}
       </div>
-      {abierto && CONTROLES.map(c => (
+      {onEscenario && (
+        <div className="escenarios" role="group" aria-label="Escenario climático">
+          {ESCENARIOS.map(e => (
+            <button key={e.id} className={escenario === e.id ? 'on' : ''} onClick={() => onEscenario(e.id)}>{e.label}</button>
+          ))}
+        </div>
+      )}
+      {abierto && escenario !== 'actual' && (
+        <div className="panel-pesos-nota">Escenario IDEAM ({escenario === '2040' ? '2011–2040' : '2071–2100'}): solo cambia la
+          amenaza climática (ΔT y lluvia proyectadas); los pesos editables aplican al escenario actual.</div>
+      )}
+      {abierto && escenario === 'actual' && CONTROLES.map(c => (
         <div key={c.k} className="peso-fila" title={c.ayuda}>
           <div className="peso-etiqueta">
             <span>{c.label}</span>
@@ -42,7 +59,7 @@ export default function PanelPesos({ pesos, onCambio }) {
                  onChange={e => onCambio({ ...pesos, [c.k]: Number(e.target.value) })} aria-label={c.label} />
         </div>
       ))}
-      {abierto && <div className="panel-pesos-nota">
+      {abierto && escenario === 'actual' && <div className="panel-pesos-nota">
         R = (A·E·V) ponderado · (1 − α·C). {esDefecto(pesos) ? 'Pesos por defecto (validados).' : 'Escenario personalizado: no es el índice oficial del sistema.'}
       </div>}
     </div>

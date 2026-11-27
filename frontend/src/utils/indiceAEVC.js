@@ -84,3 +84,30 @@ export function recalcularAEVC(geojson, pesos) {
     }),
   }
 }
+
+/**
+ * Escenario climático (pipeline/p88_escenarios.py): sustituye el índice y el cuadrante
+ * actuales por los proyectados a 2011–2040 ('2040') o 2071–2100 ('2100').
+ * Solo cambia la amenaza climática; E, V y C se mantienen en sus valores actuales.
+ */
+export function aplicarEscenario(geojson, escenario) {
+  if (!geojson || escenario === 'actual') return geojson
+  const s = escenario
+  return {
+    ...geojson,
+    features: geojson.features.map(f => {
+      const p = f.properties
+      if (p[`idx_aevc_${s}`] == null) return f
+      const cuad = p[`cuadrante_${s}`]
+      const idx = p[`idx_aevc_${s}`]
+      return {
+        ...f,
+        properties: {
+          ...p, idx_triangulado: idx, nivel_triangulado: NIVEL(idx), ranking_nacional: p[`ranking_nacional_${s}`],
+          cuadrante: cuad, idx_cuadrante: 5 - cuad, nivel_cuadrante: NIVEL_CUAD[cuad], cuadrante_nombre: NOMBRE_CUAD[cuad],
+          A: p[`A_${s}`] ?? p.A, escenario: s,
+        },
+      }
+    }),
+  }
+}

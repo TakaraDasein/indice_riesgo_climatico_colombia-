@@ -25,13 +25,15 @@ def evaluar(capa: str, campos: list[str], minimo_km2: float) -> list[dict]:
     g = g[g.area_km2 >= minimo_km2].reset_index(drop=True)
     g["eid"] = g.index
     focos = gpd.read_parquet(WAREHOUSE / "focos_calor.parquet")[["anio", "geometry"]]
+    a1 = int(focos.anio.max())
+    n_anios, n2 = focos.anio.nunique(), a1 - 2019 + 1
     j = gpd.sjoin(focos, g[["eid", "geometry"]], predicate="within")
     c = j.groupby("eid").agg(focos_total=("anio", "size"),
                              focos_2024=("anio", lambda s: (s == 2024).sum()),
                              p1=("anio", lambda s: s.between(2012, 2018).sum() / 7),
-                             p2=("anio", lambda s: s.between(2019, 2024).sum() / 6))
+                             p2=("anio", lambda s: s.between(2019, a1).sum() / n2))
     g = g.join(c, on="eid").fillna({"focos_total": 0, "focos_2024": 0, "p1": 0, "p2": 0})
-    g["dens_1000km2_anio"] = (g.focos_total / 13 / g.area_km2 * 1000).round(2)
+    g["dens_1000km2_anio"] = (g.focos_total / n_anios / g.area_km2 * 1000).round(2)
     g["tendencia_pct"] = ((g.p2 - g.p1) / g.p1.where(g.p1 > 0) * 100).round(0)
     mun = gpd.read_parquet(WAREHOUSE / "municipios.parquet")[["divipola", "geometry"]]
     inter = gpd.sjoin(mun, g[["eid", "geometry"]], predicate="intersects")
@@ -50,7 +52,8 @@ def evaluar(capa: str, campos: list[str], minimo_km2: float) -> list[dict]:
 def main():
     paramos = evaluar("paramos", ["nombre"], 1)
     runap = evaluar("runap", ["nombre", "categoria"], 10)
-    data = {"fuentes": "Focos: NASA FIRMS VIIRS 2012–2024 (confianza n/h). Páramos: MinAmbiente OTL. "
+    a1 = int(pd.read_parquet(WAREHOUSE / "focos_calor.parquet", columns=["anio"]).anio.max())
+    data = {"periodo": f"2012–{a1}", "fuentes": f"Focos: NASA FIRMS VIIRS 2012–{a1} (confianza n/h). Páramos: MinAmbiente OTL. "
                        "Áreas protegidas: RUNAP (SIAC/MinAmbiente).",
             "paramos": paramos, "areas_protegidas": runap[:300]}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

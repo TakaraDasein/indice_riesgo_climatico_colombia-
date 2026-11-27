@@ -88,7 +88,7 @@ def desde_xls() -> pd.DataFrame:
         x["fuente"] = f"UNGRD {f.name}"
         out.append(x.dropna(subset=["fecha", "evento"]))
         print(f"  XLS {f.name}: {len(out[-1])} filas")
-    return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["fecha", "evento", "fuente"])
 
 
 OCHA_URL = ("https://data.humdata.org/dataset/508745d1-be70-462c-bd80-4809a48ad675/resource/"
@@ -164,6 +164,10 @@ def main():
     principal = {**{a: "OCHA/HDX" for a in (2016, 2017, 2018, 2026)},
                  **{a: "wwkg-r6te" for a in range(2019, 2023)},
                  **{a: "XLS UNGRD" for a in (2023, 2024)}, 2025: "2343-nuqp"}
+    # Sin XLS locales (p.ej. en GitHub Actions, donde data/raw no se versiona) → API equivalente rgre-6ak4
+    if fuentes["XLS UNGRD"].empty:
+        print("  [!] Sin XLS UNGRD: 2023–2024 se toman de datos.gov.co/rgre-6ak4")
+        principal.update({2023: "rgre-6ak4", 2024: "rgre-6ak4"})
     comparar(fuentes, principal)
     ev = pd.concat([d[d.fecha.dt.year.map(principal) == n] for n, d in fuentes.items()], ignore_index=True)
 
