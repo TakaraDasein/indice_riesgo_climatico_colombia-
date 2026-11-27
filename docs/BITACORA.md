@@ -281,3 +281,9 @@ Luego se commitea `frontend/public/` (datos + tiles) y se despliega.
 - `vercel.json`: caché de 1 día con revalidación para `/tiles`, `/data` y `/fonts`, y CORS en `/tiles`.
 - **Tamaño:** la base estática pesa ~331 MB. Los límites de Vercel ([docs](https://vercel.com/docs/limits)) indican 100 MB de archivos estáticos en Hobby y 1 GB en Pro. En Hobby, alojar los `.pmtiles` aparte (Cloudflare R2, S3) y definir `VITE_TILES_BASE` en el build (ver `frontend/.env.example`); el servidor debe permitir CORS y `Range`.
 - **Seguridad:** la URL del remoto `origin` contiene un token personal de GitHub en texto plano. Hay que revocarlo y quitarlo de la URL.
+
+### Despliegue real (2026-11-27)
+- Push a `master` (`8b6f630`) → Vercel (plan **Hobby**, proyecto `indice-riesgo-climatico-colombia`, vinculado al repo) compiló y publicó **READY** con los 339 MB de la base estática. El límite de 100 MB que documenta Vercel para Hobby no aplicó a este despliegue desde Git. `VITE_TILES_BASE` queda como plan B si en el futuro se excede algún límite.
+- Verificado en https://indice-riesgo-climatico-colombia.vercel.app: todos los archivos (incluido `relieve.pmtiles`, 83 MB) responden `206` a peticiones Range; prueba de navegador sin peticiones externas ni errores.
+- Seguridad: se quitó el token personal de GitHub que estaba incrustado en la URL del remoto; git usa ahora la sesión de `gh` (llavero). **El token debe revocarse en GitHub** (no se puede desde la API).
+- El workflow `.github/workflows/actualizar-datos.yml` **no se subió**: GitHub exige el permiso `workflow` (`gh auth refresh -h github.com -s workflow`). El archivo queda local, sin versionar.
