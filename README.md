@@ -1,6 +1,6 @@
 # Plataforma de Riesgos Climáticos — Colombia
 
-Plataforma web interactiva para explorar los riesgos climáticos de los **1122 municipios de Colombia**, construida sobre datos públicos del UNGRD, IDEAM y DANE.
+Plataforma web interactiva para explorar los riesgos climáticos de los **1.122 municipios de Colombia**, construida sobre datos públicos del UNGRD, IDEAM y DANE.
 
 ## Tipos de riesgo visualizados
 
@@ -15,112 +15,65 @@ Plataforma web interactiva para explorar los riesgos climáticos de los **1122 m
 
 ---
 
-## Instalación y uso
+## Finalidad
 
-### 1. Clonar / descargar el proyecto
+Herramienta de **priorización territorial para la adaptación climática**: identificar qué municipios combinan alta amenaza climática, alta exposición ecosistémica y poblacional, y baja capacidad de respuesta, para orientar inversión y planificación (PMGRD, POT, proyectos de adaptación, financiamiento climático).
 
-```bash
-cd riesgos-climaticos-colombia
-```
+> En transformación. Ver [docs/PLAN_TRANSFORMACION.md](docs/PLAN_TRANSFORMACION.md) y la [bitácora](docs/BITACORA.md).
 
-### 2. Crear entorno virtual e instalar dependencias
+## Pipeline de datos
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate   # En Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+make setup     # crea .venv e instala dependencias
+make           # descarga, procesa y valida → data/warehouse/*.parquet
 ```
 
-### 3. Procesar los datos (solo la primera vez)
+El reporte de cobertura se genera en [docs/reportes/cobertura.md](docs/reportes/cobertura.md). Las fuentes están en [docs/FUENTES.md](docs/FUENTES.md).
 
-Este script descarga automáticamente:
-- Shapefile de municipios (HDX/OCHA ~111 MB)
-- Eventos de emergencias UNGRD 2019–2026 (API Socrata)
+## Base de datos estática
+
+El sitio es **100 % estático**: todos los datos (indicadores, capas vectoriales y ráster, relieve, leyendas, tipografías) se descargan y procesan con `make` y quedan en `frontend/public/`:
+
+```
+frontend/public/
+  data/          municipios.geojson, capas.json, series/, leyendas/, manifest.json
+  tiles/         *.pmtiles (capas vectoriales y ráster, relieve)
+  fonts/         glyphs de etiquetas del mapa
+```
+
+El sitio no consulta servicios externos. `data/manifest.json` registra la versión y el inventario (tamaño y hash) de cada archivo. Para actualizar: `make` (reanudable), commit y deploy.
+
+## Frontend
 
 ```bash
-python scripts/01_procesar_datos.py
+cd frontend && npm install && npm run dev
 ```
 
-Tiempo estimado: 5–15 minutos dependiendo de tu conexión.  
-Los datos quedan en `data/processed/municipios_riesgo.geojson`.
+Se despliega como sitio estático (`npm run build` → `frontend/dist/`, ~300 MB). Los datos los genera `pipeline/p90_exportar.py`.
 
-### 4. Iniciar el servidor
-
-```bash
-python app.py
-```
-
-Abre en tu navegador: **http://localhost:5050**
-
----
-
-## Estructura del proyecto
+## Estructura
 
 ```
-riesgos-climaticos-colombia/
-├── app.py                      # Servidor Flask
-├── requirements.txt
-├── data/
-│   ├── raw/                    # Datos descargados (shapefile, CSV UNGRD)
-│   └── processed/
-│       ├── municipios_riesgo.geojson   # GeoJSON final para el mapa
-│       └── riesgo_municipios.csv       # Tabla de riesgo por municipio
-├── scripts/
-│   └── 01_procesar_datos.py    # Descarga y procesa todos los datos
-├── static/
-│   ├── css/main.css
-│   └── js/main.js
-└── templates/
-    └── index.html
+pipeline/          pasos pNN_*.py (ver Makefile)
+data/raw/          descargas (ignorado en git)
+data/warehouse/    tablas Parquet generadas (ignorado en git)
+docs/              plan, bitácora, fuentes, reportes
+frontend/          React + Vite
+scripts/legacy/    pipeline anterior (se retira en la Fase 2)
 ```
 
 ---
 
 ## Fuentes de datos
 
-| Fuente | Descripción | Acceso |
-|--------|-------------|--------|
-| [HDX/OCHA](https://data.humdata.org/dataset/cod-ab-col) | Shapefile municipios Colombia (ADM2) - DANE 2024 | Libre, sin registro |
-| [UNGRD - datos.gov.co](https://www.datos.gov.co/resource/wwkg-r6te.json) | Registro histórico de eventos de emergencias 2019–2026 | API Socrata, libre |
-| [IDEAM](https://www.ideam.gov.co) | Datos hidrometeorológicos y alertas | Requiere registro |
-| [IGAC](https://www.igac.gov.co) | Cartografía oficial Colombia | Web |
+Catálogo completo, con estado y notas de calidad, en [docs/FUENTES.md](docs/FUENTES.md).
 
----
+## Índice de riesgo
 
-## Cómo funciona el índice de riesgo
-
-El índice compuesto se calcula como promedio ponderado de los 6 tipos de riesgo, normalizados al percentil 95 de cada categoría (escala 0–5):
-
-```
-Riesgo Compuesto = 0.25 × Inundación + 0.25 × Deslizamiento
-                 + 0.20 × Incendio   + 0.15 × Evento Extremo
-                 + 0.10 × Sequía     + 0.05 × Ola de Calor
-```
-
-**Clasificación:**
-- 0: Sin datos
-- 0.1–1.0: Bajo
-- 1.1–2.5: Medio
-- 2.6–4.0: Alto
-- 4.1–5.0: Muy Alto
-
----
-
-## Roadmap / mejoras pendientes
-
-- [ ] Integrar datos de temperatura extrema (IDEAM / ERA5) para olas de calor
-- [ ] Añadir índice IRCC del DNP (vulnerabilidad socioeconómica)
-- [ ] Exportar ficha por municipio a PDF
-- [ ] Añadir serie temporal de eventos por año
-- [ ] Integrar alertas hidrologicas en tiempo real (IDEAM FEWS)
-- [ ] Despliegue en la nube (Render / Railway)
-
----
+El índice anterior (promedio ponderado de conteos) está en proceso de reemplazo por un índice **Amenaza × Exposición × Vulnerabilidad, ajustado por Capacidad** (marco IPCC AR6). Ver la sección 2 de [docs/PLAN_TRANSFORMACION.md](docs/PLAN_TRANSFORMACION.md).
 
 ## Tecnologías
 
-- **Backend**: Python 3.11 + Flask
-- **Procesamiento geoespacial**: GeoPandas, Fiona, Shapely
-- **Mapa**: Leaflet.js 1.9.4
-- **Tiles**: CartoDB Dark Matter
-- **Datos**: Socrata API (datos.gov.co)
+- **Pipeline:** Python, GeoPandas, DuckDB, GeoParquet, Make
+- **Frontend:** React 19, Vite, MapLibre GL + PMTiles, D3, Recharts
+- **Despliegue:** Vercel (estático)

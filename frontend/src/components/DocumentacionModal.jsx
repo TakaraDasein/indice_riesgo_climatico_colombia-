@@ -14,7 +14,7 @@ const DIMENSIONES = [
     peso: '55%',
     color: '#9c9483',   // olive gray — riesgo compuesto Medio
     fuente: 'UNGRD (Unidad Nacional para la Gestión del Riesgo de Desastres)',
-    descripcion: 'Captura la frecuencia histórica de eventos de emergencia registrados por la UNGRD entre 2019 y 2026. A mayor número de eventos pasados, mayor exposición estructural del territorio.',
+    descripcion: 'Captura la frecuencia histórica de eventos de emergencia registrados por la UNGRD entre 2019 y 2024. A mayor número de eventos pasados, mayor exposición estructural del territorio.',
     indicadores: [
       { nombre: 'Inundación', peso: '20%', campo: 'idx_inundacion', incluye: 'Inundaciones, crecientes súbitas, avenidas torrenciales' },
       { nombre: 'Deslizamiento', peso: '20%', campo: 'idx_deslizamiento', incluye: 'Movimientos en masa, deslizamientos, erosión' },
@@ -352,7 +352,7 @@ export default function DocumentacionModal({ open, onClose }) {
                   nombre: 'Unidad Nacional para la Gestión del Riesgo de Desastres',
                   dataset: 'Emergencias y desastres — datos.gov.co',
                   id: 'wwkg-r6te',
-                  cobertura: '22.945 eventos 2019–2026',
+                  cobertura: '32.284 eventos únicos 2019–2024',
                   variables: 'Tipo de evento, DIVIPOLA, municipio, departamento, fecha',
                   color: '#9c9483',
                   Icon: Zap,

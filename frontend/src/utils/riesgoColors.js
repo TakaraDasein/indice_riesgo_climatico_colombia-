@@ -6,6 +6,8 @@
 export const SCALE_ARRAYS = {
   riesgo_compuesto: ['#f0ede3', '#c8c4aa', '#9c9483', '#6b6050', '#413931'],
   triangulado:      ['#f5efe0', '#d4c49a', '#b4a070', '#7d6640', '#4a3820'],
+  // Cuadrantes (categórico): Bajo=P4 Monitoreo, Medio=P3 Fortalecimiento, Alto=P2 Acompañamiento, Muy Alto=P1 Urgente
+  cuadrante:        ['#8fa39a', '#6f86b0', '#e0a050', '#c8452f', '#7a2a1c'],
   inundacion:       ['#e8f5e0', '#cde6bd', '#9cac8b', '#5a8a60', '#2d4d35'],
   deslizamiento:    ['#f5e8d8', '#dba878', '#bd7341', '#945220', '#624129'],
   incendio:         ['#fef1e8', '#fdcba0', '#fd7647', '#b84820', '#6b2210'],
@@ -13,6 +15,10 @@ export const SCALE_ARRAYS = {
   evento_extremo:   ['#fce8f0', '#f69cb4', '#d55a7b', '#8a3060', '#3f3760'],
   ipm:              ['#eeece5', '#b4b49c', '#808070', '#585548', '#3a3530'],
   temperatura:      ['#fef6ee', '#f5d4a0', '#eebd7b', '#c07040', '#7a3020'],
+  tcncc_riesgo:     ['#f3ecf5', '#d6b9dc', '#a97bb5', '#74488a', '#3f2350'],
+  mov_masa_sgc:     ['#f5e8d8', '#dba878', '#bd7341', '#945220', '#624129'],
+  exposicion_ecosistemica: ['#e9f3ea', '#b9d9bb', '#7fb487', '#467f55', '#204a30'],
+  brecha_capacidad: ['#eef1f5', '#bcc6d4', '#8595ad', '#566682', '#2c3850'],
   departamentos:    ['#f0ede3', '#c8c4aa', '#9c9483', '#6b6050', '#413931'],
 }
 
@@ -82,13 +88,13 @@ export function nivelBadgeStyle(riesgo, nivel) {
 // color = step[2] (Medio) de la escala para uso en íconos/tabs activos
 export const TIPOS_RIESGO = {
   riesgo_compuesto: {
-    label: 'Riesgo Compuesto',
+    label: 'Amenaza Observada',
     icon: 'Zap',
     field: 'idx_riesgo_compuesto',
     nivel: 'nivel_riesgo_compuesto',
     color: '#9c9483',   // Medio de escala olive gray
     scale: SCALE_ARRAYS.riesgo_compuesto,
-    description: 'Índice combinado de todos los riesgos',
+    description: 'Emergencias UNGRD por habitante (2019–2024), ponderadas por tipo',
   },
   inundacion: {
     label: 'Inundación',
@@ -136,14 +142,31 @@ export const TIPOS_RIESGO = {
     description: 'Vientos fuertes, granizo y tormentas eléctricas',
   },
   triangulado: {
-    label: 'Índice Triangulado',
+    label: 'Índice A·E·V·C',
     icon: 'Triangle',
     field: 'idx_triangulado',
     nivel: 'nivel_triangulado',
-    color: '#b4a070',   // Medio de escala warm sand
+    color: '#b4a070',
     scale: SCALE_ARRAYS.triangulado,
-    description: 'Amenaza física (UNGRD) + Vulnerabilidad socioeconómica (IPM DANE) + Estrés térmico (IDEAM)',
+    description: 'Índice de priorización: media geométrica de Amenaza, Exposición y Vulnerabilidad, ajustada por Capacidad de respuesta (IPCC AR6). Percentil nacional ×5',
   },
+  cuadrante: {
+    label: 'Cuadrante de Prioridad',
+    icon: 'Target',
+    field: 'idx_cuadrante',
+    nivel: 'nivel_cuadrante',
+    color: '#e0a050',
+    scale: SCALE_ARRAYS.cuadrante,
+    description: 'Riesgo (A·E·V) frente a capacidad de respuesta: P1 inversión urgente, P2 acompañamiento técnico, P3 fortalecimiento institucional, P4 monitoreo',
+    nivelLabels: {
+      'Muy Alto': 'P1 · Inversión urgente',
+      'Alto': 'P2 · Acompañamiento técnico',
+      'Medio': 'P3 · Fortalecimiento institucional',
+      'Bajo': 'P4 · Monitoreo',
+      'Sin datos': 'Sin datos',
+    },
+  },
+
   ipm: {
     label: 'Pobreza Multidim.',
     icon: 'Users',
@@ -153,15 +176,42 @@ export const TIPOS_RIESGO = {
     scale: SCALE_ARRAYS.ipm,
     description: 'Índice de Pobreza Multidimensional Censal 2018 (DANE)',
   },
-  temperatura: {
-    label: 'Estrés Térmico',
-    icon: 'Thermometer',
-    field: 'idx_temperatura',
-    nivel: 'nivel_temperatura',
-    color: '#eebd7b',   // Medio de escala amber-rose
-    scale: SCALE_ARRAYS.temperatura,
-    description: 'Temperatura media anual — Normales Climatológicas IDEAM',
+  tcncc_riesgo: {
+    label: 'Riesgo CC (TCNCC)',
+    icon: 'ShieldAlert',
+    field: 'idx_tcncc_riesgo',
+    nivel: 'nivel_tcncc_riesgo',
+    color: '#a97bb5',
+    scale: SCALE_ARRAYS.tcncc_riesgo,
+    description: 'Índice de riesgo por cambio climático — Tercera Comunicación Nacional (IDEAM, 2017)',
   },
+  mov_masa_sgc: {
+    label: 'Amenaza Mov. en Masa',
+    icon: 'Mountain',
+    field: 'idx_mov_masa_sgc',
+    nivel: 'nivel_mov_masa_sgc',
+    color: '#bd7341',
+    scale: SCALE_ARRAYS.mov_masa_sgc,
+    description: '% del área municipal en amenaza alta o muy alta por movimientos en masa (SGC 1:100.000)',
+  },
+  exposicion_ecosistemica: {
+    label: 'Exposición Ecosistémica',
+    icon: 'Leaf',
+    field: 'idx_exposicion_ecosistemica',
+    nivel: 'nivel_exposicion_ecosistemica',
+    color: '#7fb487',
+    scale: SCALE_ARRAYS.exposicion_ecosistemica,
+    description: '% del área municipal en áreas protegidas, páramos o humedales',
+  },
+  brecha_capacidad: {
+    label: 'Brecha de Capacidad',
+    icon: 'Gauge',
+    field: 'idx_brecha_capacidad',
+    nivel: 'nivel_brecha_capacidad',
+    color: '#8595ad',
+    scale: SCALE_ARRAYS.brecha_capacidad,
+    description: '1 − capacidad adaptativa (TCNCC 2017): mayor valor = menor capacidad de respuesta',
+},
 }
 
 // ── Shim de compatibilidad (deprecado — usar NIVEL_COLORS_BY_RIESGO) ──

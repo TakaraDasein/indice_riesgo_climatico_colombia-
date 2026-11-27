@@ -1,0 +1,163 @@
+{
+ "version": "2026-11-27",
+ "descripcion": "Base de datos estática de la plataforma. Se regenera con `make` y solo cambia cuando avanza el proyecto; el sitio no consulta servicios externos.",
+ "total_bytes": 330526935,
+ "series_municipales": 1122,
+ "archivos": [
+  {
+   "ruta": "/data/capas.json",
+   "bytes": 6993,
+   "sha256": "9387cf1885f7ea40"
+  },
+  {
+   "ruta": "/data/departamentos.geojson",
+   "bytes": 1229457,
+   "sha256": "24e95d0d36612c36"
+  },
+  {
+   "ruta": "/data/departamentos.json",
+   "bytes": 451,
+   "sha256": "08a47057bc713208"
+  },
+  {
+   "ruta": "/data/leyendas/bosque.json",
+   "bytes": 1000,
+   "sha256": "cf899a19ef69653f"
+  },
+  {
+   "ruta": "/data/leyendas/cobertura.json",
+   "bytes": 15672,
+   "sha256": "63c8d6198bfe7872"
+  },
+  {
+   "ruta": "/data/leyendas/deforestacion.json",
+   "bytes": 63142,
+   "sha256": "ee9d58ec7be6bb50"
+  },
+  {
+   "ruta": "/data/leyendas/ecosistemas.json",
+   "bytes": 25209,
+   "sha256": "d9534feb6b149090"
+  },
+  {
+   "ruta": "/data/leyendas/susc_inundacion.json",
+   "bytes": 271,
+   "sha256": "78989efd74aae5ae"
+  },
+  {
+   "ruta": "/data/municipios.geojson",
+   "bytes": 4689862,
+   "sha256": "62000f2ea48d6d16"
+  },
+  {
+   "ruta": "/data/stats.json",
+   "bytes": 2970,
+   "sha256": "b093eaa09e530c33"
+  },
+  {
+   "ruta": "/fonts/Open Sans Regular/0-255.pbf",
+   "bytes": 74696,
+   "sha256": "0c8bdb284f2ad6f6"
+  },
+  {
+   "ruta": "/fonts/Open Sans Regular/256-511.pbf",
+   "bytes": 66481,
+   "sha256": "9962ad38d064edbe"
+  },
+  {
+   "ruta": "/fonts/Open Sans Regular/8192-8447.pbf",
+   "bytes": 9663,
+   "sha256": "a57611157f0597b2"
+  },
+  {
+   "ruta": "/tiles/bosque.pmtiles",
+   "bytes": 7186575,
+   "sha256": "e56544e79b561693"
+  },
+  {
+   "ruta": "/tiles/bosque_seco.pmtiles",
+   "bytes": 4242781,
+   "sha256": "f5387af4e2315d29"
+  },
+  {
+   "ruta": "/tiles/cobertura.pmtiles",
+   "bytes": 60854414,
+   "sha256": "cf2d07870a22b4b9"
+  },
+  {
+   "ruta": "/tiles/consejos.pmtiles",
+   "bytes": 1252109,
+   "sha256": "242a2c131cb45d4e"
+  },
+  {
+   "ruta": "/tiles/deforestacion.pmtiles",
+   "bytes": 7382965,
+   "sha256": "9048568cbe66c04d"
+  },
+  {
+   "ruta": "/tiles/ecosistemas.pmtiles",
+   "bytes": 52634648,
+   "sha256": "6e039c309df928c1"
+  },
+  {
+   "ruta": "/tiles/focos_calor.pmtiles",
+   "bytes": 22434640,
+   "sha256": "0d941da32b747127"
+  },
+  {
+   "ruta": "/tiles/humedales.pmtiles",
+   "bytes": 45326719,
+   "sha256": "0642ac4b2b342928"
+  },
+  {
+   "ruta": "/tiles/inund_nina_2010.pmtiles",
+   "bytes": 10248559,
+   "sha256": "254f38492c314b3e"
+  },
+  {
+   "ruta": "/tiles/inund_nina_2020.pmtiles",
+   "bytes": 12122882,
+   "sha256": "cf5a5444d04fdaaf"
+  },
+  {
+   "ruta": "/tiles/ley2.pmtiles",
+   "bytes": 2293585,
+   "sha256": "a1d4546bd9607ab7"
+  },
+  {
+   "ruta": "/tiles/paramos.pmtiles",
+   "bytes": 1547546,
+   "sha256": "f855372a235d4025"
+  },
+  {
+   "ruta": "/tiles/ramsar.pmtiles",
+   "bytes": 228400,
+   "sha256": "9dd30af4af40aea3"
+  },
+  {
+   "ruta": "/tiles/relieve.pmtiles",
+   "bytes": 82665972,
+   "sha256": "35ba8f90390e84e8"
+  },
+  {
+   "ruta": "/tiles/resguardos.pmtiles",
+   "bytes": 3561067,
+   "sha256": "68b88cd705c67249"
+  },
+  {
+   "ruta": "/tiles/runap.pmtiles",
+   "bytes": 4327175,
+   "sha256": "6b68c4615c7727aa"
+  },
+  {
+   "ruta": "/tiles/subzonas.pmtiles",
+   "bytes": 5179660,
+   "sha256": "474e9841da91df6b"
+  },
+  {
+   "ruta": "/tiles/susc_inundacion.pmtiles",
+   "bytes": 851371,
+   "sha256": "e26d60edea2c124e"
+  }
+ ]
+}

@@ -35,3 +35,8 @@ npm-debug.log*
 
 # OS
 Thumbs.db
+
+# Pipeline: datos crudos y warehouse se regeneran con `make`
+data/raw/*
+!data/raw/README.md
+data/warehouse/

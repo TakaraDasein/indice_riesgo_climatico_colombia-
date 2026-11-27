@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import {
-  Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer,
+  Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer, ShieldAlert, Leaf, Gauge, Target,
   ChevronDown, ChevronUp, MapPin, BarChart2, Globe, Building2, Map,
 } from 'lucide-react'
 import {
@@ -8,7 +8,7 @@ import {
   NIVELES_ORDEN,
 } from '../utils/riesgoColors'
 
-const ICON_MAP = { Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer }
+const ICON_MAP = { Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer, ShieldAlert, Leaf, Gauge, Target }
 
 const MAP_MODES = [
   { id: 'calor',         Icon: Thermometer, label: 'Calor' },

@@ -106,36 +106,51 @@ const CONTENIDO = {
     ],
   },
   triangulado: {
-    descripcion: 'Índice sintético que pondera amenaza física (UNGRD), vulnerabilidad socioeconómica (IPM DANE) y estrés térmico (IDEAM) para identificar los territorios de mayor riesgo climático integral.',
+    descripcion: 'Índice de priorización territorial para la adaptación climática (marco IPCC AR6). Combina Amenaza (emergencias UNGRD + amenaza física SGC/IDEAM + incendios FIRMS + clima TerraClimate), Exposición (población, población en zonas inundadas, ecosistemas, territorios étnicos) y Vulnerabilidad (IPM, ruralidad, sensibilidad, déficit hídrico) mediante media geométrica, ajustada por Capacidad de respuesta (MDM DNP + TCNCC).',
     estadisticas: [
-      { label: 'Ponderación IPM', value: '30%' },
-      { label: 'Ponderación Inundación', value: '20%' },
-      { label: 'Ponderación Deslizamiento', value: '20%' },
-      { label: 'Ponderación Temperatura', value: '15%' },
-      { label: 'Ponderación Incendio', value: '10%' },
-      { label: 'Ponderación Evento Extremo', value: '5%' },
+      { label: 'Indicadores', value: '18', sub: 'en 4 componentes, 12 fuentes oficiales' },
+      { label: 'Estabilidad ante cambios de pesos', value: 'ρ = 0,97', sub: '300 simulaciones' },
+      { label: 'Capa física más predictiva', value: 'AUC 0,74', sub: 'SGC vs. deslizamientos reportados' },
     ],
     hallazgos: [
-      'Los municipios con mayor riesgo triangulado no son necesariamente los que registran más eventos UNGRD, sino aquellos donde la alta amenaza coincide con alta pobreza y estrés térmico.',
-      'El Pacífico colombiano y las zonas de piedemonte amazónico presentan los valores más altos del índice triangulado.',
-      'Las ciudades capitales tienen bajo índice triangulado a pesar de registrar muchos eventos, debido a su menor IPM.',
+      'El top nacional lo encabezan La Mojana y la Depresión Momposina (Sucre, Majagual, Achí, Pinillos, Mompós), además de Chocó y Vichada: amenaza de inundación alta, exposición alta y capacidad muy baja.',
+      'En 355 municipios el componente dominante es la baja capacidad de respuesta: allí la inversión en fortalecimiento institucional reduce más el riesgo que las obras.',
+      'Los pesos se pueden ajustar con el panel "Pesos del índice" sobre el mapa. El recálculo es inmediato y queda marcado como escenario personalizado.',
     ],
     metodologia: [
-      { label: 'Escala de todos los índices componentes', value: '0 – 5' },
-      { label: 'Fórmula', value: 'Σ(índice × peso)', sub: 'suma ponderada' },
-      { label: 'Municipios con datos completos', value: '> 1 100', sub: 'de 1 107 total' },
+      { label: 'Fórmula', value: 'R = (A·E·V)^(1/3) · (1 − 0,5·C)', sub: 'media geométrica' },
+      { label: 'Normalización', value: 'Rango percentil', sub: 'índice relativo entre municipios' },
+      { label: 'Correlación con TCNCC 2017', value: 'ρ = 0,13', sub: 'enfoques distintos; ver validación' },
     ],
     fuentes: [
-      { titulo: 'UNGRD — Unidad Nacional para la Gestión del Riesgo (datos.gov.co)', url: null },
-      { titulo: 'DANE — IPM Censal 2018', url: null },
-      { titulo: 'IDEAM — Normales Climatológicas', url: null },
+      { titulo: 'Metodología completa — docs/METODOLOGIA.md', url: null },
+      { titulo: 'Validación — docs/reportes/validacion_indice.md', url: null },
     ],
   },
-  riesgo_compuesto: {
-    descripcion: 'Índice compuesto de amenaza física basado exclusivamente en registros históricos de eventos desastrosos del UNGRD (2019–2026). Normalizado al percentil 95 de cada categoría.',
+  cuadrante: {
+    descripcion: 'Clasifica cada municipio según su riesgo (A·E·V, sin ajuste) frente a su capacidad de respuesta. Riesgo alto = tercil superior nacional; capacidad baja = por debajo de la mediana. Orienta el TIPO de intervención y no solo el orden.',
     estadisticas: [
-      { label: 'Período de registro', value: '2019–2026', sub: '7 años' },
-      { label: 'Total eventos registrados', value: '> 80 000', sub: 'en toda Colombia' },
+      { label: 'P1 · Inversión urgente', value: '261', sub: 'riesgo alto + capacidad baja' },
+      { label: 'P2 · Acompañamiento técnico', value: '114', sub: 'riesgo alto + capacidad media/alta' },
+      { label: 'P3 · Fortalecimiento institucional', value: '299', sub: 'riesgo moderado + capacidad baja' },
+      { label: 'P4 · Monitoreo', value: '448', sub: '' },
+    ],
+    hallazgos: [
+      'El 77 % de los municipios en P1 se mantiene en P1 en al menos el 80 % de las simulaciones con pesos aleatorios: es un grupo robusto.',
+      'P1 coincide con la Mojana, el Pacífico, la Orinoquía y la Amazonía, donde la emergencia recurrente se suma a la baja capacidad institucional.',
+      'P2 (riesgo alto con capacidad) agrupa capitales y municipios andinos donde el instrumento clave es el POT con estudios de riesgo detallados.',
+    ],
+    metodologia: [
+      { label: 'Riesgo alto', value: 'R ≥ percentil 66,7' },
+      { label: 'Capacidad baja', value: 'C < mediana', sub: 'MDM 60 % + TCNCC 40 %' },
+    ],
+    fuentes: [{ titulo: 'Metodología — docs/METODOLOGIA.md (sección 3)', url: null }],
+  },
+  riesgo_compuesto: {
+    descripcion: 'Índice compuesto de amenaza física basado exclusivamente en emergencias UNGRD 2019–2024 (deduplicadas), expresadas como tasa por 10.000 habitantes y normalizadas al percentil 95 de cada categoría.',
+    estadisticas: [
+      { label: 'Período de registro', value: '2019–2024', sub: '6 años' },
+      { label: 'Eventos climáticos', value: '29.073', sub: 'de 32.284 emergencias' },
       { label: 'Tipos de amenaza incluidos', value: '5', sub: 'inund., desli., incend., sequía, ext.' },
       { label: 'Municipios sin eventos', value: '~15%', sub: 'datos en cero' },
     ],
@@ -154,7 +169,7 @@ const CONTENIDO = {
     ],
   },
   inundacion: {
-    descripcion: 'Registros de inundaciones, crecientes súbitas y avenidas torrenciales de la UNGRD entre 2019 y 2026.',
+    descripcion: 'Registros de inundaciones, crecientes súbitas y avenidas torrenciales de la UNGRD entre 2019 y 2024.',
     estadisticas: [
       { label: 'Departamentos más afectados', value: 'Bolívar, Córdoba, Chocó' },
       { label: 'Temporada de mayor incidencia', value: 'Abr–Jun y Sep–Nov', sub: 'ITCZ doble migración' },
@@ -172,7 +187,7 @@ const CONTENIDO = {
     ],
   },
   deslizamiento: {
-    descripcion: 'Registros de deslizamientos, movimientos en masa y remoción de suelos reportados a la UNGRD entre 2019 y 2026.',
+    descripcion: 'Registros de deslizamientos, movimientos en masa y remoción de suelos reportados a la UNGRD entre 2019 y 2024.',
     estadisticas: [
       { label: 'Región más afectada', value: 'Andes (Risaralda, Caldas, Nariño)' },
       { label: 'Relación lluvia-evento', value: 'Alta', sub: 'detonante principal' },
@@ -188,7 +203,7 @@ const CONTENIDO = {
     fuentes: [{ titulo: 'UNGRD — datos.gov.co', url: null }],
   },
   incendio: {
-    descripcion: 'Registros de incendios forestales y de cobertura vegetal de la UNGRD entre 2019 y 2026.',
+    descripcion: 'Registros de incendios forestales y de cobertura vegetal de la UNGRD entre 2019 y 2024.',
     estadisticas: [
       { label: 'Temporada crítica', value: 'Dic–Mar', sub: 'El Niño / sequía' },
       { label: 'Regiones más afectadas', value: 'Boyacá, Meta, Cundinamarca' },
@@ -204,7 +219,7 @@ const CONTENIDO = {
     fuentes: [{ titulo: 'UNGRD — datos.gov.co', url: null }],
   },
   sequia: {
-    descripcion: 'Registros de sequías y heladas reportados a la UNGRD entre 2019 y 2026.',
+    descripcion: 'Registros de sequías y heladas reportados a la UNGRD entre 2019 y 2024.',
     estadisticas: [
       { label: 'Regiones más afectadas', value: 'Boyacá, Nariño, altiplano cundiboyacense' },
       { label: 'Evento asociado', value: 'El Niño + altitud > 2500 m' },
@@ -220,7 +235,7 @@ const CONTENIDO = {
     fuentes: [{ titulo: 'UNGRD — datos.gov.co', url: null }],
   },
   evento_extremo: {
-    descripcion: 'Registros de vendavales, granizadas, tormentas eléctricas y temporales de la UNGRD entre 2019 y 2026.',
+    descripcion: 'Registros de vendavales, granizadas, tormentas eléctricas y temporales de la UNGRD entre 2019 y 2024.',
     estadisticas: [
       { label: 'Evento más frecuente', value: 'Vendaval', sub: 'en casi todos los departamentos' },
       { label: 'Zonas de mayor incidencia', value: 'Eje Cafetero, Llanos, Caribe' },
@@ -234,6 +249,75 @@ const CONTENIDO = {
       { label: 'Categorías incluidas', value: 'Vendaval, Granizada, Tormenta eléctrica, Temporal' },
     ],
     fuentes: [{ titulo: 'UNGRD — datos.gov.co', url: null }],
+  },
+  tcncc_riesgo: {
+    descripcion: 'Índice de riesgo por cambio climático de la Tercera Comunicación Nacional de Cambio Climático (IDEAM, PNUD, MADS, DNP, Cancillería, 2017). Combina amenaza (cambios proyectados de temperatura y precipitación) con vulnerabilidad (sensibilidad y capacidad adaptativa) en 113 indicadores.',
+    estadisticas: [
+      { label: 'Cobertura', value: '1.122', sub: 'todos los municipios' },
+      { label: 'Mayor riesgo (depto. promedio)', value: 'Bogotá, San Andrés, Vaupés', sub: 'valor relativo 0–1' },
+      { label: 'Escala', value: '0–1', sub: 'mostrado ×5 en el mapa' },
+    ],
+    hallazgos: [
+      'Bogotá aparece con riesgo alto por su concentración de población, infraestructura y demanda de servicios ecosistémicos, no por amenaza física local.',
+      'Los municipios con mayor riesgo relativo (Pacoa y Papunahua en Vaupés, San Andrés) combinan amenaza climática con una capacidad adaptativa muy baja.',
+      'Es la línea base oficial con la que se contrastará el índice A·E·V·C propio de la Fase 3.',
+    ],
+    metodologia: [
+      { label: 'Fuente', value: 'IDEAM · TCNCC', sub: '2017' },
+      { label: 'Servicio', value: 'Riesgo_Ambiental/FeatureServer/0', sub: 'visualizador.ideam.gov.co' },
+      { label: 'Nota de calidad', value: 'Categorías del servicio corruptas', sub: 'se usa el valor continuo' },
+    ],
+    fuentes: [{ titulo: 'IDEAM — Tercera Comunicación Nacional de Cambio Climático', url: 'http://www.cambioclimatico.gov.co/3ra-comunicacion-cambio-climatico' }],
+  },
+  mov_masa_sgc: {
+    descripcion: 'Porcentaje del área municipal en zonas de amenaza ALTA o MUY ALTA por movimientos en masa según el Mapa Nacional de Amenaza del Servicio Geológico Colombiano (1:100.000). A diferencia de los eventos UNGRD, es una amenaza física modelada y no depende de la capacidad de reporte.',
+    estadisticas: [
+      { label: 'Municipios con > 50 % en amenaza alta', value: '509', sub: 'de 1.122' },
+      { label: 'Municipios con > 80 %', value: '235', sub: '' },
+      { label: 'Departamentos más expuestos', value: 'Chocó 91 %', sub: 'N. Santander 69 %, Huila 63 %' },
+    ],
+    hallazgos: [
+      'La amenaza física es estructural en la región Andina y el Pacífico: casi la mitad de los municipios tiene más de la mitad de su territorio en amenaza alta o muy alta.',
+      'Al cruzarla con los eventos UNGRD se ven municipios con amenaza alta y pocos reportes, un posible subregistro.',
+    ],
+    metodologia: [
+      { label: 'Fuente', value: 'SGC', sub: 'Mapa Nacional de Amenaza por Mov. en Masa, 2015' },
+      { label: 'Cálculo', value: '(% alta + % muy alta) / 100 × 5', sub: 'escala 0–5' },
+    ],
+    fuentes: [{ titulo: 'SGC — Geoportal', url: 'https://geoportal.sgc.gov.co' }],
+  },
+  exposicion_ecosistemica: {
+    descripcion: 'Proporción del territorio municipal cubierta por ecosistemas estratégicos: áreas protegidas (RUNAP), páramos delimitados, humedales Ramsar y la capa nacional de humedales. Se toma el máximo de esos porcentajes. Indica cuánto patrimonio natural está expuesto a la amenaza climática y cuánto depende el municipio de la regulación ecosistémica.',
+    estadisticas: [
+      { label: 'Municipios con páramo', value: '400', sub: '122 con > 20 % de su área' },
+      { label: 'Municipios con áreas protegidas', value: '776', sub: 'RUNAP 2026' },
+      { label: 'Municipios con > 50 % ecosistémico', value: '164', sub: '' },
+    ],
+    hallazgos: [
+      'Los municipios de páramo son fuente de agua para gran parte de la población andina: su exposición a incendios y sequía tiene efectos aguas abajo.',
+      'Al activar la capa "Páramos delimitados" o "Áreas protegidas" en el panel de capas se ve el polígono exacto sobre el municipio.',
+    ],
+    metodologia: [
+      { label: 'Cálculo', value: 'máx(% RUNAP, % páramo, % Ramsar, % humedal)', sub: 'intersección en EPSG:9377' },
+      { label: 'Fuentes', value: 'MinAmbiente/SIAC, IAvH, PNN', sub: 'capas OTL oficiales' },
+    ],
+    fuentes: [{ titulo: 'SIAC — Datos abiertos MinAmbiente', url: 'https://siac-datosabiertos-mads.hub.arcgis.com' }],
+  },
+  brecha_capacidad: {
+    descripcion: 'Inverso de la capacidad adaptativa al cambio climático de la TCNCC (IDEAM, 2017): 1 − capacidad. Un valor alto indica menor capacidad institucional, económica, social y de infraestructura para responder. Es el componente que define dónde la inversión en adaptación es más urgente.',
+    estadisticas: [
+      { label: 'Menor capacidad (depto. promedio)', value: 'Amazonas, Vaupés, Guainía', sub: 'y San Andrés' },
+      { label: 'Cobertura', value: '1.122', sub: 'municipios' },
+    ],
+    hallazgos: [
+      'La brecha de capacidad se concentra en la Amazonía y la Orinoquía, donde además los eventos UNGRD están subreportados.',
+      'Combinada con la amenaza observada, define el cuadrante "alto riesgo + baja capacidad", la prioridad 1 de inversión.',
+    ],
+    metodologia: [
+      { label: 'Fuente', value: 'IDEAM · TCNCC 2017', sub: 'Subíndice de capacidad adaptativa' },
+      { label: 'Cálculo', value: '(1 − capacidad) × 5', sub: 'escala 0–5' },
+    ],
+    fuentes: [{ titulo: 'IDEAM — Tercera Comunicación Nacional', url: 'http://www.cambioclimatico.gov.co/3ra-comunicacion-cambio-climatico' }],
   },
   temperatura: {
     descripcion: 'Temperatura media anual derivada de las Normales Climatológicas del IDEAM, interpolada por municipio a partir de estaciones meteorológicas.',
@@ -306,7 +390,7 @@ export default function PanelAnalisis({ riesgoActivo }) {
           borderRadius: 12,
           whiteSpace: 'nowrap',
         }}>
-          1 107 municipios
+          1.122 municipios
         </div>
       </div>
 
@@ -389,7 +473,7 @@ export default function PanelAnalisis({ riesgoActivo }) {
         <BarChart2 size={11} strokeWidth={1.5} />
         <span>Plataforma de Riesgos Climáticos Colombia</span>
         <span style={{ color: 'var(--border-strong)' }}>·</span>
-        <span>Datos 2018–2026</span>
+        <span>Eventos UNGRD 2019–2024</span>
       </div>
     </div>
   )

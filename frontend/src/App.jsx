@@ -1,13 +1,14 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { Globe, AlertTriangle, MousePointer } from 'lucide-react'
 import Sidebar from './components/Sidebar'
-import MapaD3 from './components/MapaD3'
+import MapaML from './components/MapaML'
 import FichaMunicipio from './components/FichaMunicipio'
 import PanelAnalisis from './components/PanelAnalisis'
 import DocumentacionModal from './components/DocumentacionModal'
 import FiltrosActivos from './components/FiltrosActivos'
 import PanelInferior from './components/PanelInferior'
 import { useMapData } from './hooks/useMapData'
+import { PESOS_DEFECTO, recalcularAEVC } from './utils/indiceAEVC'
 
 const INITIAL_FILTROS = {
   rango: [0, 5],
@@ -29,7 +30,10 @@ export default function App() {
   const [panelSelection, setPanelSelection] = useState(null)
 
   // ── Datos del backend ─────────────────────────────────────
-  const { geojson, stats, departamentos, loading, error, refetch } = useMapData()
+  const { geojson: geojsonBase, stats, departamentos, loading, error, refetch } = useMapData()
+  // Pesos del índice A·E·V·C editables por el usuario (recalculo en el navegador)
+  const [pesos, setPesos] = useState(PESOS_DEFECTO)
+  const geojson = useMemo(() => recalcularAEVC(geojsonBase, pesos), [geojsonBase, pesos])
 
   // ── Handlers ──────────────────────────────────────────────
   const handleSelectMunicipio = useCallback((props) => {
@@ -225,7 +229,9 @@ export default function App() {
         {/* Área principal del mapa */}
         <main className="map-area" style={{ flex: 1, height: 'auto' }}>
           {geojson ? (
-            <MapaD3
+            <MapaML
+              pesos={pesos}
+              onPesos={setPesos}
               geojson={geojson}
               riesgoActivo={riesgoActivo}
               mapMode={mapMode}

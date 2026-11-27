@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import {
-  Zap, Waves, Mountain, Flame, Sun, Wind, X, Triangle, Users, Thermometer,
+  Zap, Waves, Mountain, Flame, Sun, Wind, X, Triangle, Users, Thermometer, ShieldAlert, Leaf, Gauge, Target,
   MapPin, BarChart2, Check, Table2, Download, ChevronDown, ChevronUp,
 } from 'lucide-react'
 import {
@@ -16,7 +16,7 @@ import {
   COMPARE_COLORS, SERIE_COLORS,
 } from '../utils/riesgoColors'
 
-const ICON_MAP = { Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer }
+const ICON_MAP = { Zap, Waves, Mountain, Flame, Sun, Wind, Triangle, Users, Thermometer, ShieldAlert, Leaf, Gauge, Target }
 
 // ── Sección colapsable ────────────────────────────────────────────────────────
 function SeccionColapsable({ titulo, abierto, onToggle, children, rightSlot }) {
@@ -41,6 +41,88 @@ function SeccionColapsable({ titulo, abierto, onToggle, children, rightSlot }) {
           : <ChevronDown size={13} color="var(--text-muted)" strokeWidth={1.8} />}
       </button>
       {abierto && <div>{children}</div>}
+    </div>
+  )
+}
+
+// ── Priorización A·E·V·C ──────────────────────────────────────────────────────
+const COLOR_CUAD = { 1: '#c8452f', 2: '#e0a050', 3: '#6f86b0', 4: '#8fa39a' }
+const ACCION_CUAD = {
+  1: 'Alto riesgo y baja capacidad: priorizar inversión en adaptación y gestión del riesgo (PMGRD, fondos de adaptación, cooperación).',
+  2: 'Alto riesgo con capacidad media o alta: acompañamiento técnico, actualización del POT y proyectos cofinanciados.',
+  3: 'Riesgo moderado con baja capacidad: fortalecimiento institucional (CMGRD, planeación, sistemas de alerta).',
+  4: 'Riesgo moderado y capacidad suficiente: monitoreo y prevención.',
+}
+function BloquePrioridad({ m }) {
+  const comps = [
+    { k: 'A', label: 'Amenaza', v: m.A, col: '#c8452f' },
+    { k: 'E', label: 'Exposición', v: m.E, col: '#e0a050' },
+    { k: 'V', label: 'Vulnerabilidad', v: m.V, col: '#a97bb5' },
+    { k: 'C', label: 'Capacidad', v: m.C, col: '#6f86b0', inverso: true },
+  ]
+  const c = m.cuadrante
+  return (
+    <div style={{ display: 'grid', gap: 10, marginBottom: 12 }}>
+      <div style={{ border: `1px solid ${COLOR_CUAD[c]}66`, background: `${COLOR_CUAD[c]}18`, borderRadius: 8, padding: '8px 10px' }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: COLOR_CUAD[c] }}>{m.cuadrante_nombre}</div>
+        <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 3, lineHeight: 1.4 }}>{ACCION_CUAD[c]}</div>
+        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 5 }}>
+          Componente dominante: <b style={{ color: 'var(--text-primary)' }}>{m.componente_dominante}</b>
+          {m.n_imputados > 0 && <> · {m.n_imputados} indicador(es) imputado(s)</>}
+        </div>
+      </div>
+      {comps.map(x => (
+        <div key={x.k}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-secondary)' }}>
+            <span>{x.label}{x.inverso ? ' (más = mejor)' : ''}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{(x.v * 100).toFixed(0)}</span>
+          </div>
+          <div style={{ height: 6, background: 'var(--bg-elevated)', borderRadius: 3, marginTop: 3 }}>
+            <div style={{ width: `${x.v * 100}%`, height: '100%', background: x.col, borderRadius: 3 }} />
+          </div>
+        </div>
+      ))}
+      <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+        Percentil nacional (0–100) de cada componente. Riesgo = media geométrica de A, E y V, ajustada por capacidad.
+        Metodología: docs/METODOLOGIA.md
+      </div>
+    </div>
+  )
+}
+
+function Fila({ k, v }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, padding: '3px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+      <span style={{ color: 'var(--text-secondary)' }}>{k}</span>
+      <span style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{v}</span>
+    </div>
+  )
+}
+const n = (v, d = 1) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString('es-CO', { maximumFractionDigits: d }))
+function BloqueTerritorio({ m }) {
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div className="section-title" style={{ fontSize: 9, marginTop: 2 }}>Clima (TerraClimate 1991–2024)</div>
+      <Fila k="T. máxima media 1991–2020" v={`${n(m.tmax_media)} °C`} />
+      <Fila k="Tendencia T. máxima" v={`${m.tmax_tendencia_decada > 0 ? '+' : ''}${n(m.tmax_tendencia_decada, 2)} °C/década`} />
+      <Fila k="Anomalía 2015–2024" v={`${m.tmax_anom_2015_2024 > 0 ? '+' : ''}${n(m.tmax_anom_2015_2024, 2)} °C`} />
+      <Fila k="Precipitación anual" v={`${n(m.ppt_anual, 0)} mm`} />
+      <Fila k="Meses en sequía severa (PDSI ≤ −3)" v={`${n(m.pdsi_pct_meses_sequia)} %`} />
+      <Fila k="Déficit hídrico anual" v={`${n(m.deficit_hidrico, 0)} mm`} />
+      <div className="section-title" style={{ fontSize: 9, marginTop: 10 }}>Incendios (NASA FIRMS 2012–2024)</div>
+      <Fila k="Focos de calor" v={n(m.focos_total, 0)} />
+      <Fila k="…en áreas protegidas" v={n(m.focos_en_runap, 0)} />
+      <Fila k="…en páramo" v={n(m.focos_en_paramo, 0)} />
+      <div className="section-title" style={{ fontSize: 9, marginTop: 10 }}>Territorio</div>
+      <Fila k="Área en páramo" v={`${n(m.pct_paramos)} %`} />
+      <Fila k="Área protegida (RUNAP)" v={`${n(m.pct_runap)} %`} />
+      <Fila k="Área inundada (La Niña)" v={`${n(Math.max(m.pct_inund_nina_2010 ?? 0, m.pct_inund_nina_2020 ?? 0))} %`} />
+      <Fila k="Población en zona inundada" v={`${n(m.pct_pob_inundada)} %`} />
+      <Fila k="Amenaza alta/muy alta mov. masa" v={`${n((m.mm_pct_alta ?? 0) + (m.mm_pct_muy_alta ?? 0))} %`} />
+      <Fila k="Resguardos / consejos comunitarios" v={`${n(m.pct_resguardos)} % / ${n(m.pct_consejos)} %`} />
+      <div className="section-title" style={{ fontSize: 9, marginTop: 10 }}>Capacidad</div>
+      <Fila k={`Desempeño municipal MDM ${m.mdm_anio ?? ''}`} v={n(m.mdm)} />
+      <Fila k="Capacidad adaptativa TCNCC" v={n(m.tcncc_capacidad, 2)} />
     </div>
   )
 }
@@ -84,7 +166,7 @@ function TablaDatosModal({ municipio, onClose }) {
       ],
     },
     {
-      titulo: 'Amenaza — Eventos registrados (UNGRD 2019–2026)',
+      titulo: 'Amenaza — Eventos registrados (UNGRD 2019–2024)',
       fuente: 'Unidad Nacional para la Gestión del Riesgo de Desastres · datos.gov.co',
       filas: [
         { campo: 'Inundaciones / Crecientes / Avenidas', valor: municipio.inundacion ?? 0,      unidad: 'eventos' },
@@ -312,7 +394,7 @@ function TablaDatosModal({ municipio, onClose }) {
           flexShrink: 0,
         }}>
           <BarChart2 size={11} strokeWidth={1.5} />
-          Plataforma de Riesgos Climáticos Colombia · Datos 2018–2026 · Los conteos UNGRD han sido verificados contra la API pública de datos.gov.co
+          Plataforma de Riesgos Climáticos Colombia · Eventos UNGRD 2019–2024 (API datos.gov.co + reportes XLS, deduplicados)
         </div>
       </div>
     </div>
@@ -333,6 +415,8 @@ export default function FichaMunicipio({
   const [serieTemporal, setSerieTemporal] = useState([])
   const [mostrarTabla, setMostrarTabla] = useState(false)
   const [seccionesAbiertas, setSeccionesAbiertas] = useState({
+    prioridad: true,
+    territorio: false,
     metricas: true,
     perfil: true,
     comparacion: false,
@@ -548,6 +632,30 @@ export default function FichaMunicipio({
             {/* Contenido */}
             <div className="ficha-content">
 
+              {/* Priorización A·E·V·C (Fase 3) */}
+              {municipio.A != null && (
+                <SeccionColapsable
+                  titulo="Priorización A·E·V·C"
+                  abierto={seccionesAbiertas.prioridad}
+                  onToggle={() => toggleSeccion('prioridad')}
+                  rightSlot={<span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>
+                    #{municipio.ranking_nacional} de 1.122</span>}
+                >
+                  <BloquePrioridad m={municipio} />
+                </SeccionColapsable>
+              )}
+
+              {/* Territorio, clima e incendios (Fase 3) */}
+              {municipio.tmax_media != null && (
+                <SeccionColapsable
+                  titulo="Territorio y clima"
+                  abierto={seccionesAbiertas.territorio}
+                  onToggle={() => toggleSeccion('territorio')}
+                >
+                  <BloqueTerritorio m={municipio} />
+                </SeccionColapsable>
+              )}
+
               {/* Métricas principales */}
               <SeccionColapsable
                 titulo="Métricas"
@@ -586,7 +694,7 @@ export default function FichaMunicipio({
                         ? municipio.total_eventos.toLocaleString()
                         : '—'}
                     </div>
-                    <div className="metric-card-sub">2019 – 2026</div>
+                    <div className="metric-card-sub">2019 – 2024</div>
                   </div>
 
                   {/* Nivel */}
@@ -800,7 +908,7 @@ export default function FichaMunicipio({
                 titulo="Datos de Origen"
                 abierto={seccionesAbiertas.datos}
                 onToggle={() => toggleSeccion('datos')}
-                rightSlot={<span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>UNGRD 2019–2026</span>}
+                rightSlot={<span style={{ fontSize: 9, color: 'var(--text-disabled)', fontWeight: 400 }}>UNGRD 2019–2024</span>}
               >
 
                 {/* Eventos brutos por categoría */}
@@ -971,7 +1079,7 @@ export default function FichaMunicipio({
               <span className="ficha-footer-icon"><BarChart2 size={12} strokeWidth={1.5} /></span>
               <span className="ficha-footer-text">UNGRD · DANE · IDEAM</span>
               <span className="ficha-footer-dot" />
-              <span className="ficha-footer-text">Datos 2018 – 2026</span>
+              <span className="ficha-footer-text">Eventos UNGRD 2019 – 2024</span>
               <span className="ficha-footer-dot" />
               <button
                 onClick={() => setMostrarTabla(true)}
