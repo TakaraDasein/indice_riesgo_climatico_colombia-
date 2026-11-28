@@ -22,6 +22,7 @@ import {
 import { NIVEL_COLORS_BY_RIESGO, TIPOS_RIESGO, SIN_DATOS_COLOR, SCALE_ARRAYS } from '../utils/riesgoColors'
 import PanelCapas from './PanelCapas'
 import PanelPesos from './PanelPesos'
+import { COLOR_DOMINANTE, NOMBRE_DOMINANTE } from '../utils/vistas'
 
 const RIESGO_ICONS = {
   riesgo_compuesto: Zap, triangulado: Triangle, ipm: Users, inundacion: Waves,
@@ -89,7 +90,8 @@ function pasaFiltros(props, riesgo, filtros, departamentoFiltro, panelSelection)
 
 export default function MapaML({
   geojson, riesgoActivo, mapMode, filtros, municipioSeleccionado,
-  departamentoFiltro, panelSelection, onSelectMunicipio, pesos, onPesos, escenario, onEscenario,
+  departamentoFiltro, panelSelection, onSelectMunicipio, pesos, onPesos, escenario,
+  capasVista = [],
 }) {
   const contRef = useRef(null)
   const mapRef = useRef(null)
@@ -152,6 +154,11 @@ export default function MapaML({
           color = v == null || isNaN(Number(v)) ? SIN_DATOS_COLOR : COLOR_CALOR(Math.max(0, Math.min(5, Number(v))))
         } else if (mapMode === 'departamentos') {
           color = colorDepto[(p.departamento || '').trim()]
+        } else if (riesgoActivo === 'dominante') {
+          // Color = componente dominante; intensidad = nivel de riesgo (índice 0–5)
+          const base = COLOR_DOMINANTE[p.dominante_cod]
+          const v = Number(p.idx_triangulado)
+          color = base && !isNaN(v) ? d3.interpolateRgb('#262626', base)(0.22 + 0.78 * Math.min(1, v / 5)) : SIN_DATOS_COLOR
         } else {
           color = NIVEL_COLORS_BY_RIESGO[riesgoActivo]?.[p[tipo?.nivel] || 'Sin datos'] ?? SIN_DATOS_COLOR
         }
@@ -160,6 +167,16 @@ export default function MapaML({
       }),
     }
   }, [geojson, riesgoActivo, mapMode, filtros, departamentoFiltro, panelSelection])
+
+  // La vista activa decide las capas temáticas (el panel "Capas" sigue permitiendo sumar otras)
+  const claveCapas = capasVista.join(',')
+  useEffect(() => {
+    setActivas(a => {
+      const n = { relieve: a.relieve ?? 0.8 }
+      for (const id of claveCapas ? claveCapas.split(',') : []) n[id] = a[`_op_${id}`] ?? 0.85
+      return n
+    })
+  }, [claveCapas])
 
   // Hay alguna capa temática encendida → la coropleta se atenúa para dejarla ver
   const hayTematicas = useMemo(
@@ -208,7 +225,8 @@ export default function MapaML({
       map.addLayer({ id: 'depto-line', type: 'line', source: 'deptos',
         paint: { 'line-color': 'rgba(255,255,255,0.35)', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 9, 1.6] } },
         'etiquetas')
-      map.addLayer({ id: 'depto-label', type: 'symbol', source: 'deptos', maxzoom: 7.5,
+      map.addSource('deptos-etq', { type: 'geojson', data: `${ORIGEN}/data/departamentos_etiquetas.geojson` })
+      map.addLayer({ id: 'depto-label', type: 'symbol', source: 'deptos-etq', maxzoom: 7.5,
         layout: { 'text-field': ['upcase', ['get', 'departamento']], 'text-font': ['Open Sans Regular'],
                   'text-size': 10, 'text-letter-spacing': 0.08, 'text-max-width': 7 },
         paint: { 'text-color': 'rgba(255,255,255,0.75)', 'text-halo-color': '#000000', 'text-halo-width': 1.2 } })
@@ -242,9 +260,27 @@ export default function MapaML({
   useEffect(() => {
     const map = mapRef.current
     if (!listo || !map.getLayer('mun-fill')) return
+    // Con capas encendidas los municipios pasan a CONTORNO de color (relleno casi transparente,
+    // solo para conservar el clic y el tooltip): las capas se ven completas, sin competir.
     map.setPaintProperty('mun-fill', 'fill-opacity',
-      ['case', ['==', ['get', '_vis'], 1], hayTematicas ? 0.35 : 0.82, 0.08])
+      ['case', ['==', ['get', '_vis'], 1], hayTematicas ? 0.04 : 0.85, 0.06])
+    map.setPaintProperty('mun-line', 'line-color', hayTematicas ? ['get', '_color'] : 'rgba(255,255,255,0.10)')
+    map.setPaintProperty('mun-line', 'line-width', hayTematicas
+      ? ['interpolate', ['linear'], ['zoom'], 4, 0.8, 9, 2]
+      : ['interpolate', ['linear'], ['zoom'], 4, 0.2, 9, 0.8])
+    map.setPaintProperty('mun-line', 'line-opacity', ['case', ['==', ['get', '_vis'], 1], 1, 0.15])
   }, [listo, hayTematicas, datosColoreados])
+
+  // Volar al departamento seleccionado (o a Colombia)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!listo || !geojson) return
+    if (!departamentoFiltro) { map.fitBounds(COLOMBIA_BOUNDS, { padding: 20, duration: 900 }); return }
+    const fs = geojson.features.filter(f => (f.properties.departamento || '').toLowerCase() === departamentoFiltro.toLowerCase())
+    if (!fs.length) return
+    const [[x0, y0], [x1, y1]] = d3.geoBounds({ type: 'FeatureCollection', features: fs })
+    map.fitBounds([[x0, y0], [x1, y1]], { padding: 40, duration: 900, maxZoom: 10 })
+  }, [listo, departamentoFiltro, geojson])
 
   // Selección
   useEffect(() => {
@@ -276,12 +312,18 @@ export default function MapaML({
         const nom = f.properties.nombre || f.properties.tipo || ''
         return [`${c?.id}-${nom}`, `<div class="map-tooltip-row"><span class="map-tooltip-key">${c?.nombre ?? ''}</span><span class="map-tooltip-val">${nom}</span></div>`]
       })).values()].slice(0, 4).join('')
+      const barras = props.A != null ? `
+        <div class="tt-cuad c${props.cuadrante}">${props.cuadrante_nombre ?? ''}</div>
+        <div class="tt-dom">Lo que más pesa: <b style="color:${COLOR_DOMINANTE[props.dominante_cod] ?? '#ccc'}">${NOMBRE_DOMINANTE[props.dominante_cod] ?? '—'}</b></div>
+        ${[['A', 'Amenaza'], ['E', 'Exposición'], ['V', 'Vulnerabilidad'], ['C', 'Capacidad']].map(([k, n]) => `
+          <div class="tt-barra"><span>${n}</span><i><u style="width:${Math.round(props[k] * 100)}%;background:${COLOR_DOMINANTE[k]}"></u></i><b>${Math.round(props[k] * 100)}</b></div>`).join('')}` : ''
+      const mostrarIndicador = !['cuadrante', 'dominante'].includes(riesgoActivo)
       tooltip.innerHTML = `
         <div class="map-tooltip-name">${props.municipio || 'Sin nombre'}</div>
-        <div class="map-tooltip-dept">${props.departamento || ''}</div>
-        <div class="map-tooltip-row"><span class="map-tooltip-key">${riesgoActivo === 'ipm' ? 'IPM' : riesgoActivo === 'cuadrante' ? 'Ranking A·E·V·C' : (tipo?.label ?? '')}</span><span class="map-tooltip-val">${val}</span></div>
-        <div class="map-tooltip-row"><span class="map-tooltip-key">Nivel</span><span class="map-tooltip-badge" style="background:${col}22;color:${col};border:1px solid ${col}44">${tipo?.nivelLabels?.[nivel] ?? nivel}</span></div>
-        ${props.total_eventos ? `<div class="map-tooltip-row"><span class="map-tooltip-key">Eventos</span><span class="map-tooltip-val">${props.total_eventos}</span></div>` : ''}
+        <div class="map-tooltip-dept">${props.departamento || ''}${props.ranking_nacional ? ` · #${props.ranking_nacional} de 1.122` : ''}</div>
+        ${barras}
+        ${mostrarIndicador ? `<div class="map-tooltip-sep"></div><div class="map-tooltip-row"><span class="map-tooltip-key">${riesgoActivo === 'ipm' ? 'IPM' : (tipo?.label ?? '')}</span><span class="map-tooltip-val">${val}</span></div>
+        <div class="map-tooltip-row"><span class="map-tooltip-key">Nivel</span><span class="map-tooltip-badge" style="background:${col}22;color:${col};border:1px solid ${col}44">${tipo?.nivelLabels?.[nivel] ?? nivel}</span></div>` : ''}
         ${extra ? `<div class="map-tooltip-sep"></div>${extra}` : ''}`
       tooltip.style.left = `${e.originalEvent.clientX}px`
       tooltip.style.top = `${e.originalEvent.clientY}px`
@@ -369,7 +411,7 @@ export default function MapaML({
       </div>
 
       {pesos && onPesos && (riesgoActivo === 'triangulado' || riesgoActivo === 'cuadrante') && (
-        <PanelPesos pesos={pesos} onCambio={onPesos} escenario={escenario} onEscenario={onEscenario} />
+        <PanelPesos pesos={pesos} onCambio={onPesos} escenario={escenario} />
       )}
 
       <button className={`map-layers-btn ${panelAbierto ? 'active' : ''}`} onClick={() => setPanelAbierto(v => !v)} title="Capas del mapa">
@@ -391,7 +433,18 @@ export default function MapaML({
         </button>
       </div>
 
-      {mapMode === 'calor' ? (
+      {riesgoActivo === 'dominante' ? (
+        <div className="map-legend">
+          <div className="map-legend-title">{hayTematicas ? 'Contorno · ' : ''}Lo que más pesa</div>
+          {Object.entries(NOMBRE_DOMINANTE).map(([k, n]) => (
+            <div key={k} className="legend-dom">
+              <span className="legend-dom-barra" style={{ background: `linear-gradient(90deg, #262626, ${COLOR_DOMINANTE[k]})` }} />
+              <span className="legend-label">{n}</span>
+            </div>
+          ))}
+          <div className="legend-gradient-labels"><span>riesgo bajo</span><span>alto</span></div>
+        </div>
+      ) : mapMode === 'calor' ? (
         <div className="map-legend">
           <div className="map-legend-title">{tipoInfo?.label}</div>
           <div className="legend-gradient" />
@@ -399,12 +452,16 @@ export default function MapaML({
         </div>
       ) : (
         <div className="map-legend">
-          <div className="map-legend-title">Nivel · {tipoInfo?.label}</div>
+          <div className="map-legend-title">{hayTematicas ? 'Contorno · ' : ''}{tipoInfo?.label}</div>
           <div className="legend-items">
-            {Object.entries(NIVEL_COLORS_BY_RIESGO[riesgoActivo] ?? {}).map(([n, c]) => (
-              <div key={n} className="legend-item"><div className="legend-dot" style={{ background: c }} /><span className="legend-label">{tipoInfo?.nivelLabels?.[n] ?? n}</span></div>
-            ))}
+            {(riesgoActivo === 'cuadrante'
+              ? ['Muy Alto', 'Alto', 'Medio', 'Bajo'].map(n => [n, NIVEL_COLORS_BY_RIESGO.cuadrante[n]])
+              : Object.entries(NIVEL_COLORS_BY_RIESGO[riesgoActivo] ?? {}))
+              .map(([n, c]) => (
+                <div key={n} className="legend-item"><div className="legend-dot" style={{ background: c }} /><span className="legend-label">{tipoInfo?.nivelLabels?.[n] ?? n}</span></div>
+              ))}
           </div>
+          {hayTematicas && <div className="legend-nota">Las capas se ven completas; los municipios quedan como contorno de color.</div>}
         </div>
       )}
     </div>

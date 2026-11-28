@@ -1,6 +1,9 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import { Globe, AlertTriangle, MousePointer } from 'lucide-react'
-import Sidebar from './components/Sidebar'
+import Navegador from './components/Navegador'
+import Portada from './components/Portada'
+import Articulo from './components/Articulo'
+import { VISTA_POR_ID } from './utils/vistas'
 import MapaML from './components/MapaML'
 import FichaMunicipio from './components/FichaMunicipio'
 import PanelAnalisis from './components/PanelAnalisis'
@@ -15,22 +18,31 @@ const INITIAL_FILTROS = {
   niveles: [],
 }
 
-export default function App() {
+function Explorador({ onInicio }) {
   // ── Estado global ────────────────────────────────────────
-  const [riesgoActivo, setRiesgoActivo] = useState('riesgo_compuesto')
-  const [mapMode, setMapMode] = useState('municipios')
+  // Vista activa del navegador por preguntas → define el indicador y las capas del mapa
+  const [vistaId, setVistaId] = useState('cuadrante')
+  const vista = VISTA_POR_ID[vistaId]
+  const riesgoActivo = vista.riesgo
+  const capasVista = vista.capas ?? []
+  const [mapMode] = useState('municipios')
+  const [analisisAbierto, setAnalisisAbierto] = useState(false)
+  const [resumenDeps, setResumenDeps] = useState({})
+  useEffect(() => {
+    fetch('/data/departamentos_resumen.json').then(r => r.json())
+      .then(l => setResumenDeps(Object.fromEntries(l.map(x => [x.departamento, x])))).catch(() => {})
+  }, [])
   const [filtros, setFiltros] = useState(INITIAL_FILTROS)
   const [departamentoFiltro, setDepartamentoFiltro] = useState('')
   const [municipioSeleccionado, setMunicipioSeleccionado] = useState(null)
   const [municipiosComparar, setMunicipiosComparar] = useState([])
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [docOpen, setDocOpen] = useState(false)
   // Selección desde panel inferior (scatter/boxplot/correlación)
   // null = sin selección activa; Set<string> = códigos filtrados
   const [panelSelection, setPanelSelection] = useState(null)
 
   // ── Datos del backend ─────────────────────────────────────
-  const { geojson: geojsonBase, stats, departamentos, loading, error, refetch } = useMapData()
+  const { geojson: geojsonBase, loading, error, refetch } = useMapData()
   // Pesos del índice A·E·V·C editables por el usuario (recalculo en el navegador)
   const [pesos, setPesos] = useState(PESOS_DEFECTO)
   // Escenario climático: 'actual' | '2040' | '2100' (los pesos personalizados aplican solo al actual)
@@ -207,24 +219,17 @@ export default function App() {
   // ── Render principal ──────────────────────────────────────
   return (
     <div className="app">
-      {/* Panel izquierdo */}
-      <Sidebar
-        riesgoActivo={riesgoActivo}
-        onRiesgoChange={setRiesgoActivo}
-        mapMode={mapMode}
-        onMapModeChange={setMapMode}
-        filtros={filtros}
-        onFiltrosChange={setFiltros}
-        stats={stats}
-        geojson={geojson}
-        departamentos={departamentos}
-        departamentoFiltro={departamentoFiltro}
-        onDepartamentoChange={setDepartamentoFiltro}
-        municipioSeleccionado={municipioSeleccionado}
-        onSelectMunicipio={handleSelectMunicipio}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(c => !c)}
+      {/* Navegador por preguntas */}
+      <Navegador
+        vistaId={vistaId}
+        onVista={setVistaId}
+        departamento={departamentoFiltro}
+        onDepartamento={setDepartamentoFiltro}
+        resumenDep={resumenDeps[departamentoFiltro]}
+        escenario={escenario}
+        onEscenario={setEscenario}
         onOpenDoc={() => setDocOpen(true)}
+        onInicio={onInicio}
       />
 
       {/* Columna central: mapa + panel inferior */}
@@ -246,6 +251,7 @@ export default function App() {
               departamentoFiltro={departamentoFiltro}
               panelSelection={panelSelection}
               onSelectMunicipio={handleSelectMunicipio}
+              capasVista={capasVista}
             />
           ) : (
             <div className="map-loading">
@@ -293,8 +299,15 @@ export default function App() {
         )}
       </div>
 
-      {/* Panel derecho - Análisis del mapa activo */}
-      <PanelAnalisis riesgoActivo={riesgoActivo} />
+      {/* Lectura nacional: plegada por defecto para dar espacio al mapa */}
+      {analisisAbierto
+        ? <div className="analisis-drawer">
+            <button className="analisis-cerrar" onClick={() => setAnalisisAbierto(false)}>Cerrar lectura ✕</button>
+            <PanelAnalisis riesgoActivo={riesgoActivo} />
+          </div>
+        : <button className="analisis-toggle" onClick={() => setAnalisisAbierto(true)} title="Lectura nacional de la vista activa">
+            Lectura de esta vista
+          </button>}
 
       {/* Panel derecho - Ficha municipio */}
       <FichaMunicipio
@@ -311,4 +324,19 @@ export default function App() {
       <DocumentacionModal open={docOpen} onClose={() => setDocOpen(false)} />
     </div>
   )
+}
+
+
+/** Enrutamiento por hash (sitio estático): #/ portada · #/mapa explorador · #/articulo artículo */
+export default function App() {
+  const [ruta, setRuta] = useState(() => window.location.hash.replace(/^#/, '') || '/')
+  useEffect(() => {
+    const f = () => { setRuta(window.location.hash.replace(/^#/, '') || '/'); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
+  const ir = r => { window.location.hash = r }
+  if (ruta.startsWith('/mapa')) return <Explorador onInicio={() => ir('/')} />
+  if (ruta.startsWith('/articulo')) return <Articulo onMapa={() => ir('/mapa')} onInicio={() => ir('/')} />
+  return <Portada onMapa={() => ir('/mapa')} onArticulo={() => ir('/articulo')} />
 }

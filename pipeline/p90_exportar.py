@@ -102,6 +102,19 @@ def construir_tabla() -> gpd.GeoDataFrame:
         eco = g[[c for c in ("pct_runap", "pct_paramos", "pct_ramsar", "pct_humedales") if c in g]].max(axis=1)
         g["idx_exposicion_ecosistemica"] = (eco / 100 * 5).round(2)
 
+    # ── Fase 6 (UX): vistas por componente e indicadores físicos en escala 0–5 ──
+    if "A" in g:
+        for k in ("A", "E", "V", "C"):
+            g[f"idx_comp_{k}"] = (g[k] * 5).round(2)  # A/E/V/C ya son percentiles (0–1]
+        g["dominante_cod"] = g["componente_dominante"].map(
+            {"Amenaza": "A", "Exposición": "E", "Vulnerabilidad": "V", "Baja capacidad": "C"})
+        g["idx_dominante"] = g["idx_triangulado"]  # intensidad = índice; el color lo da el componente
+    rk = lambda s: (s.rank(pct=True) * 5).round(2).where(s.notna())
+    if "pdsi_pct_meses_sequia" in g:
+        g["idx_sequia_fisica"] = rk(g["pdsi_pct_meses_sequia"])
+    if "pct_pob_inundada" in g:
+        g["idx_pob_inundada"] = rk(g["pct_pob_inundada"].where(g["pct_pob_inundada"] > 0))
+
     for c in [c for c in g.columns if c.startswith("idx_")]:
         g[c.replace("idx_", "nivel_")] = g[c].map(nivel)
     if "cuadrante" in g:
@@ -126,6 +139,10 @@ def exportar_geojson(g: gpd.GeoDataFrame):
     dep = g[["departamento", "geometry"]].dissolve("departamento").reset_index()
     dep["geometry"] = dep.to_crs(9377).simplify(500).to_crs(4326)
     (DATA / "departamentos.geojson").write_text(dep.to_json(drop_id=True, ensure_ascii=False), encoding="utf-8")
+    # Una etiqueta por departamento (punto interior de la parte más grande; evita "BOLÍVAR" repetido)
+    pts = dep.copy()
+    pts["geometry"] = [max(getattr(g, "geoms", [g]), key=lambda x: x.area).representative_point() for g in dep.geometry]
+    (DATA / "departamentos_etiquetas.geojson").write_text(pts.to_json(drop_id=True, ensure_ascii=False), encoding="utf-8")
     print(f"[OK] municipios.geojson ({(DATA / 'municipios.geojson').stat().st_size / 1e6:.1f} MB)")
 
 
@@ -143,6 +160,16 @@ def exportar_resumenes(g):
     (DATA / "stats.json").write_text(json.dumps(stats, ensure_ascii=False), encoding="utf-8")
     deps = sorted(g.departamento.dropna().unique().tolist())
     (DATA / "departamentos.json").write_text(json.dumps(deps, ensure_ascii=False), encoding="utf-8")
+    if "cuadrante" in g:  # resumen por departamento para el selector ilustrado
+        res = []
+        for dep, x in g.groupby("departamento"):
+            res.append(dict(departamento=dep, municipios=int(len(x)),
+                            p1=int((x.cuadrante == 1).sum()), p2=int((x.cuadrante == 2).sum()),
+                            p3=int((x.cuadrante == 3).sum()), p4=int((x.cuadrante == 4).sum()),
+                            pct_p1=round(float((x.cuadrante == 1).mean() * 100), 1),
+                            dominante=x.componente_dominante.mode().iat[0],
+                            poblacion=int(x.pob_2025.fillna(0).sum())))
+        (DATA / "departamentos_resumen.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
 
     ev = pd.read_parquet(WAREHOUSE / "eventos.parquet")
     inv = {n: cat for cat, ns in LEGADO.items() for n in ns}
@@ -243,7 +270,16 @@ def verificar_estatico():
     print("[OK] sin dependencias externas en los datos publicados")
 
 
+def exportar_articulo():
+    """Publica el artículo científico (docs/ARTICULO.md) para la página #/articulo."""
+    src = ROOT / "docs" / "ARTICULO.md"
+    if src.exists():
+        shutil.copyfile(src, DATA / "articulo.md")
+        print("[OK] articulo.md")
+
+
 def main():
+    exportar_articulo()
     g = construir_tabla()
     exportar_geojson(g)
     exportar_resumenes(g)

@@ -287,3 +287,35 @@ Luego se commitea `frontend/public/` (datos + tiles) y se despliega.
 - Verificado en https://indice-riesgo-climatico-colombia.vercel.app: todos los archivos (incluido `relieve.pmtiles`, 83 MB) responden `206` a peticiones Range; prueba de navegador sin peticiones externas ni errores.
 - Seguridad: se quitó el token personal de GitHub que estaba incrustado en la URL del remoto; git usa ahora la sesión de `gh` (llavero). **El token debe revocarse en GitHub** (no se puede desde la API).
 - El workflow `.github/workflows/actualizar-datos.yml` **no se subió**: GitHub exige el permiso `workflow` (`gh auth refresh -h github.com -s workflow`). El archivo queda local, sin versionar.
+
+---
+
+## 2026-11-27 · Fase 6 — Rediseño UX, portada y artículo científico
+
+### Diagnóstico (a partir de capturas de uso real)
+- 15 botones de "tipo de riesgo" de naturaleza distinta (amenazas reportadas, insumos, índices y escenario) al mismo nivel.
+- La vista por defecto era "Amenaza observada", el indicador más sesgado (ρ = −0,44 frente a INFORM).
+- Las capas ráster y los colores municipales competían: al encender una capa, la coropleta desaparecía.
+- La triangulación A·E·V·C no se veía en el mapa.
+- Cuatro paneles fijos dejaban el mapa en un tercio de la pantalla.
+
+### Cambios
+- **Navegador por preguntas** (`Navegador.jsx`, `utils/vistas.js`): ¿Dónde priorizar? · ¿Por qué? · ¿Qué amenaza? · ¿Qué está en juego?
+  - Cada pregunta y cada filtro tiene una **ilustración SVG propia** (`Ilustraciones.jsx`).
+  - La vista por defecto es el **cuadrante de prioridad**.
+- **Triangulación visible:** vista "Lo que más pesa", donde el color es el componente dominante y la intensidad el nivel de riesgo. Hay vistas A/E/V/C por separado, y el **tooltip con barras A/E/V/C** aparece en todas las vistas.
+- **Modo contorno:** al encender capas (páramos, inundaciones, incendios, etc.) los municipios pasan a contorno coloreado por su prioridad, y la capa se ve completa.
+- **Selector de departamentos ilustrado** (`SelectorDepartamentos.jsx`): siluetas reales del MGN coloreadas por % de municipios en P1, con orden por prioridad o alfabético. Al elegir uno, el mapa vuela al departamento y lo filtra. Datos: `departamentos_resumen.json`.
+- **Layout:**
+  - El mapa ocupa el ancho completo.
+  - La ficha no reserva espacio cerrada.
+  - La "Lectura de esta vista" (panel de análisis) queda plegada.
+  - Una sola etiqueta por departamento (`departamentos_etiquetas.geojson`).
+- **Portada** (`#/`, `Portada.jsx`): alerta El Niño en curso, propósito, cifras clave, mapa departamental interactivo y las 4 preguntas.
+- **Artículo científico** (`#/articulo`, fuente `docs/ARTICULO.md`, IMRyD):
+  - título, autores y afiliaciones (**por completar**), resumen, palabras clave;
+  - introducción, materiales y métodos, resultados, discusión y conclusiones;
+  - 12 referencias bibliográficas, fuentes de datos, agradecimientos y anexos;
+  - índice lateral y descarga en PDF.
+- Enrutamiento por hash (`#/`, `#/mapa`, `#/articulo`), compatible con el hosting estático.
+- Verificado en el build de producción sin internet: portada → mapa → ¿Por qué? → selector → Boyacá + páramos → artículo, sin peticiones externas ni errores.

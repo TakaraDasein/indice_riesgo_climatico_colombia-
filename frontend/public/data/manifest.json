@@ -1,9 +1,14 @@
 {
  "version": "2026-11-27",
  "descripcion": "Base de datos estática de la plataforma. Se regenera con `make` y solo cambia cuando avanza el proyecto; el sitio no consulta servicios externos.",
- "total_bytes": 338867997,
+ "total_bytes": 339280415,
  "series_municipales": 1122,
  "archivos": [
+  {
+   "ruta": "/data/articulo.md",
+   "bytes": 22889,
+   "sha256": "defd360984e97823"
+  },
   {
    "ruta": "/data/capas.json",
    "bytes": 6993,
@@ -18,6 +23,16 @@
    "ruta": "/data/departamentos.json",
    "bytes": 451,
    "sha256": "08a47057bc713208"
+  },
+  {
+   "ruta": "/data/departamentos_etiquetas.geojson",
+   "bytes": 5003,
+   "sha256": "80b7dba9cf86dc62"
+  },
+  {
+   "ruta": "/data/departamentos_resumen.json",
+   "bytes": 5032,
+   "sha256": "dbb8770b0eb3051f"
   },
   {
    "ruta": "/data/ecosistemas_riesgo.json",
@@ -61,8 +76,8 @@
   },
   {
    "ruta": "/data/municipios.geojson",
-   "bytes": 5266539,
-   "sha256": "580f3db90c7ec709"
+   "bytes": 5646033,
+   "sha256": "9a766d2fe391c160"
   },
   {
    "ruta": "/data/stats.json",
