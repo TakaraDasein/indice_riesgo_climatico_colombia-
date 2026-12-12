@@ -73,9 +73,9 @@ export default function Portada({ onMapa, onArticulo }) {
             <b> baja capacidad de respuesta</b>. Para alcaldías, gobernaciones, CMGRD, financiadores y periodistas.
           </p>
           <div className="portada-cifras">
-            <div><b>284</b><span>municipios en Prioridad 1 · inversión urgente</span></div>
+            <div><b>112</b><span>municipios en Prioridad 1 · inversión urgente (83 con prioridad robusta)</span></div>
             <div><b>1.122</b><span>municipios analizados con datos 2016–2026</span></div>
-            <div><b>ρ 0,56</b><span>coincidencia con el índice INFORM de OCHA/PNUD</span></div>
+            <div><b>AUC 0,82</b><span>anticipa fuera de muestra dónde hubo más emergencias de las esperables (2022)</span></div>
           </div>
           <div className="portada-cta">
             <button className="btn-primario" onClick={onMapa}>Explorar el mapa <ArrowRight size={16} /></button>

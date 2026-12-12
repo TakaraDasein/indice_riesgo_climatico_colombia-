@@ -319,3 +319,10 @@ Luego se commitea `frontend/public/` (datos + tiles) y se despliega.
   - índice lateral y descarga en PDF.
 - Enrutamiento por hash (`#/`, `#/mapa`, `#/articulo`), compatible con el hosting estático.
 - Verificado en el build de producción sin internet: portada → mapa → ¿Por qué? → selector → Boyacá + páramos → artículo, sin peticiones externas ni errores.
+
+
+## 2026-12-12 · Auditoría e índice v2 en producción
+- Índice A·E·V·C v2 (`p87_indice_v2.py`) oficial: emergencias como razón observado/esperado (GLM Poisson + Bayes empírico), falta de capacidad como 4.ª dimensión, P1 = 10 % superior (112; antes 284), intervalo del puesto por municipio. Los valores v1 quedan en el GeoJSON como `*_v1`.
+- Validación temporal fuera de muestra (`p89_validacion_temporal.py`).
+- Frontend: mapa bivariado, perfiles por departamento, pendiente de escenarios, incertidumbre del ranking (panel y ficha), carga por ruta, lint en 0.
+- Detalle y pendientes: [AUDITORIA.md](AUDITORIA.md).

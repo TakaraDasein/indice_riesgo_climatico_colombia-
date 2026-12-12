@@ -22,7 +22,7 @@ import {
 import { NIVEL_COLORS_BY_RIESGO, TIPOS_RIESGO, SIN_DATOS_COLOR, SCALE_ARRAYS } from '../utils/riesgoColors'
 import PanelCapas from './PanelCapas'
 import PanelPesos from './PanelPesos'
-import { COLOR_DOMINANTE, NOMBRE_DOMINANTE } from '../utils/vistas'
+import { COLOR_DOMINANTE, BIVARIADO, NOMBRE_DOMINANTE } from '../utils/vistas'
 
 const RIESGO_ICONS = {
   riesgo_compuesto: Zap, triangulado: Triangle, ipm: Users, inundacion: Waves,
@@ -144,6 +144,14 @@ export default function MapaML({
         return [d, NIVEL_COLORS_BY_RIESGO[riesgoActivo]?.[top] ?? SIN_DATOS_COLOR]
       }))
     }
+    const terciles = (() => {
+      const aev = q => q.A == null || q.E == null || q.V == null ? null : Math.cbrt(Math.max(q.A, 1e-3) * Math.max(q.E, 1e-3) * Math.max(q.V, 1e-3))
+      const corte = vals => { const s = vals.filter(v => v != null).sort((a, b) => a - b); return [s[Math.floor(s.length / 3)], s[Math.floor(2 * s.length / 3)]] }
+      const cr = corte(geojson.features.map(f => aev(f.properties || {})))
+      const cl = corte(geojson.features.map(f => f.properties?.C == null ? null : 1 - f.properties.C))
+      const t = (v, c) => v == null ? null : v < c[0] ? 0 : v < c[1] ? 1 : 2
+      return { r: q => t(aev(q), cr), l: q => t(q.C == null ? null : 1 - q.C, cl) }
+    })()
     return {
       type: 'FeatureCollection',
       features: geojson.features.map(f => {
@@ -154,6 +162,9 @@ export default function MapaML({
           color = v == null || isNaN(Number(v)) ? SIN_DATOS_COLOR : COLOR_CALOR(Math.max(0, Math.min(5, Number(v))))
         } else if (mapMode === 'departamentos') {
           color = colorDepto[(p.departamento || '').trim()]
+        } else if (riesgoActivo === 'bivariado') {
+          const r = terciles.r(p), l = terciles.l(p)
+          color = r == null || l == null ? SIN_DATOS_COLOR : BIVARIADO[l][r]
         } else if (riesgoActivo === 'dominante') {
           // Color = componente dominante; intensidad = nivel de riesgo (índice 0–5)
           const base = COLOR_DOMINANTE[p.dominante_cod]
@@ -433,7 +444,26 @@ export default function MapaML({
         </button>
       </div>
 
-      {riesgoActivo === 'dominante' ? (
+      {riesgoActivo === 'bivariado' ? (
+        <div className="map-legend">
+          <div className="map-legend-title">{hayTematicas ? 'Contorno · ' : ''}Riesgo × falta de capacidad</div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, marginTop: 4 }}>
+            <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: 10, color: 'var(--text-muted)' }}>falta de capacidad →</div>
+            <div>
+              <div role="img" aria-label="Leyenda bivariada 3 por 3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 18px)', gap: 2 }}>
+                {[2, 1, 0].flatMap(l => [0, 1, 2].map(r => (
+                  <span key={`${l}${r}`} style={{ width: 18, height: 18, borderRadius: 2, background: BIVARIADO[l][r] }}
+                    title={`Riesgo ${['bajo', 'medio', 'alto'][r]} · falta de capacidad ${['baja', 'media', 'alta'][l]}`} />
+                )))}
+              </div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>riesgo A·E·V →</div>
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text-secondary)', maxWidth: 110, lineHeight: 1.35, marginLeft: 6 }}>
+              Rosa brillante (arriba a la derecha): riesgo alto <b>y</b> poca capacidad para responder.
+            </div>
+          </div>
+        </div>
+      ) : riesgoActivo === 'dominante' ? (
         <div className="map-legend">
           <div className="map-legend-title">{hayTematicas ? 'Contorno · ' : ''}Lo que más pesa</div>
           {Object.entries(NOMBRE_DOMINANTE).map(([k, n]) => (

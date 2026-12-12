@@ -13,10 +13,19 @@ Implementación: `pipeline/p85_indice.py` (servidor) y `frontend/src/utils/indic
 Se sigue el marco de riesgo del **IPCC AR6 (WGII)**: el riesgo surge de la interacción entre **amenaza**, **exposición** y **vulnerabilidad**. La **capacidad de respuesta** reduce el riesgo efectivo. Es la misma estructura de la Tercera Comunicación Nacional de Cambio Climático (TCNCC, IDEAM 2017), que sirve como línea base de contraste.
 
 ```
-R    = ( A^wA · E^wE · V^wV ) ^ (1 / (wA + wE + wV))      media geométrica ponderada
-R_aj = R · (1 − α · C)                                     ajuste por capacidad, α = 0,5
-Índice (0–5) = rango percentil nacional de R_aj × 5
+Índice v2 (oficial desde la auditoría 2026-12, pipeline/p87_indice_v2.py)
+L  = 1 − C                                                   falta de capacidad
+R  = ( A^wA · E^wE · V^wV · L^wL ) ^ (1 / Σw)                media geométrica ponderada, w = 1/4
+Índice (0–5) = rango percentil nacional de R × 5
+P1 = puesto ≤ 112 (10 % superior) · P2 = A·E·V ≥ p66,7 y C ≥ mediana · P3 = C < mediana · P4 = resto
 ```
+
+Cambios respecto a v1 (`p85_indice.py`, `R_aj = R·(1 − 0,5·C)`), ver [AUDITORIA.md](AUDITORIA.md):
+
+- **Amenaza observada sin sesgo de tamaño.** Las emergencias UNGRD y los afectados ya no se dividen por habitante. Se usa la razón observado/esperado: un GLM de Poisson con log(población) y log(área) da lo esperable por tamaño, y la razón se suaviza con Bayes empírico Poisson–Gamma (Marshall, 1991). ρ con la población: −0,55 → 0,06.
+- **La capacidad entra una sola vez**, como cuarta dimensión (igual que INFORM), y no como ajuste multiplicativo más criterio de cuadrante.
+- **`deficit_hidrico` sale de V**: es amenaza y ya está representada por el PDSI.
+- **Incertidumbre publicada:** 500 simulaciones (pesos Dirichlet κ = 40 + remuestreo Poisson de los conteos) dan por municipio el intervalo P5–P95 del puesto y P(top 10 %). Prioridad robusta = P(top 10 %) ≥ 0,8.
 
 **Por qué media geométrica:** el riesgo exige que coincidan los tres factores. Un municipio con amenaza alta pero sin población expuesta no debe puntuar alto. Con la media geométrica, un componente bajo no se compensa del todo con los otros, a diferencia de la suma ponderada del índice anterior.
 
@@ -79,10 +88,10 @@ El cuadrante usa `R` **sin** ajustar por capacidad, para no contar la capacidad 
 - Baja capacidad → fortalecimiento institucional.
 
 ## 4. Pesos editables
-En la interfaz se pueden cambiar los pesos de A, E y V y el parámetro α. El recálculo ocurre en el navegador con la misma fórmula. La interfaz avisa cuando el escenario no corresponde a los pesos por defecto.
+En la interfaz se pueden cambiar los pesos de A, E, V y falta de capacidad. El recálculo ocurre en el navegador con la misma fórmula. La interfaz avisa cuando el escenario no corresponde a los pesos por defecto.
 
 ## 5. Validación
-Ver [reportes/validacion_indice.md](reportes/validacion_indice.md). Se evalúa:
+Ver [reportes/validacion_indice.md](reportes/validacion_indice.md) (v1), [reportes/validacion_indice_v2.md](reportes/validacion_indice_v2.md) y [reportes/validacion_temporal.md](reportes/validacion_temporal.md) (fuera de muestra 2019–2021 → 2022). Se evalúa:
 1. **Coherencia** con el índice oficial TCNCC 2017 y con el **INFORM Colombia** (OCHA, con insumos del PNUD, DNP y DANE), ambos municipales.
 2. **Validez predictiva**: el índice recalculado **sin** eventos UNGRD contra las emergencias y personas afectadas en 2024.
 3. **Sensibilidad**: 300 simulaciones con pesos aleatorios (Dirichlet) y α ∈ [0,3, 0,7]. Se mide la estabilidad del ranking y la permanencia en P1.

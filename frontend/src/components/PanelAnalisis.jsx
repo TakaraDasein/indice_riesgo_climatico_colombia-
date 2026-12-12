@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import {
   ChevronDown, ChevronUp, BarChart2, BookOpen, FlaskConical, Database,
-  TrendingUp, AlertTriangle, Info, Target,
+  TrendingUp, AlertTriangle, Info, Target, Map as MapIcon, CloudSun,
 } from 'lucide-react'
 import { TIPOS_RIESGO, SCALE_ARRAYS } from '../utils/riesgoColors'
 import IncertidumbreRanking from './IncertidumbreRanking'
+import { PerfilesDepartamentos, TrayectoriaEscenarios } from './GraficosV2'
 
 // ── Sección colapsable interna ────────────────────────────────────────────────
 function Seccion({ titulo, icon: Icon, abierto, onToggle, children }) {
@@ -107,42 +108,46 @@ const CONTENIDO = {
     ],
   },
   triangulado: {
-    descripcion: 'Índice de priorización territorial para la adaptación climática (marco IPCC AR6). Combina Amenaza (emergencias UNGRD + amenaza física SGC/IDEAM + incendios FIRMS + clima TerraClimate), Exposición (población, población en zonas inundadas, ecosistemas, territorios étnicos) y Vulnerabilidad (IPM, ruralidad, sensibilidad, déficit hídrico) mediante media geométrica, ajustada por Capacidad de respuesta (MDM DNP + TCNCC + acceso a hospitales HeiGIT).',
+    descripcion: 'Índice de priorización territorial para la adaptación climática (marco IPCC AR6). Combina Amenaza (emergencias UNGRD + amenaza física SGC/IDEAM + incendios FIRMS + clima TerraClimate), Exposición (población, población en zonas inundadas, ecosistemas, territorios étnicos) Vulnerabilidad (IPM, ruralidad, sensibilidad) y falta de Capacidad de respuesta (MDM DNP + TCNCC + acceso a hospitales HeiGIT) mediante media geométrica de las cuatro dimensiones (índice v2, auditoría 2026-12). Las emergencias se miden como razón observado/esperado según población y área, sin sesgo de tamaño.',
     estadisticas: [
       { label: 'Indicadores', value: '19', sub: 'en 4 componentes, 14 fuentes' },
-      { label: 'Convergencia con INFORM Colombia (OCHA/PNUD)', value: 'ρ = 0,56', sub: 'índice municipal independiente' },
+      { label: 'Convergencia con INFORM Colombia (OCHA/PNUD)', value: 'ρ = 0,56', sub: 'medido con el índice v1' },
+      { label: 'Predicción fuera de muestra (2019–21 → 2022)', value: 'AUC 0,82', sub: 'exceso de emergencias, v2' },
       { label: 'Capa física más predictiva', value: 'AUC 0,74', sub: 'SGC vs. deslizamientos reportados' },
     ],
     hallazgos: [
       'El top nacional lo encabezan La Mojana y la Depresión Momposina (Sucre, Majagual, Achí, Pinillos, Mompós), además de Chocó y Vichada: amenaza de inundación alta, exposición alta y capacidad muy baja.',
-      'En 336 municipios el componente dominante es la baja capacidad de respuesta: allí la inversión en fortalecimiento institucional reduce más el riesgo que las obras.',
+      'En 337 municipios el componente dominante es la baja capacidad de respuesta: allí la inversión en fortalecimiento institucional reduce más el riesgo que las obras.',
       'Los pesos se pueden ajustar con el panel "Pesos del índice" sobre el mapa. El recálculo es inmediato y queda marcado como escenario personalizado.',
     ],
     metodologia: [
-      { label: 'Fórmula', value: 'R = (A·E·V)^(1/3) · (1 − 0,5·C)', sub: 'media geométrica' },
+      { label: 'Fórmula', value: 'R = (A·E·V·(1−C))^(1/4)', sub: 'media geométrica (v2)' },
+      { label: 'Incertidumbre del puesto', value: '± 90 puestos', sub: 'IC 90 % mediano, 500 simulaciones' },
       { label: 'Normalización', value: 'Rango percentil', sub: 'índice relativo entre municipios' },
-      { label: 'Estabilidad ante cambios de pesos', value: 'ρ = 0,975', sub: '300 simulaciones' },
+      { label: 'Sesgo de tamaño (ρ emergencias–población)', value: '−0,55 → 0,06', sub: 'v1 → v2' },
     ],
     fuentes: [
       { titulo: 'Metodología completa — docs/METODOLOGIA.md', url: null },
-      { titulo: 'Validación — docs/reportes/validacion_indice.md', url: null },
+      { titulo: 'Validación — docs/reportes/validacion_indice_v2.md', url: null },
+      { titulo: 'Auditoría — docs/AUDITORIA.md', url: null },
     ],
   },
   cuadrante: {
-    descripcion: 'Clasifica cada municipio según su riesgo (A·E·V, sin ajuste) frente a su capacidad de respuesta. Riesgo alto = tercil superior nacional; capacidad baja = por debajo de la mediana. Orienta el TIPO de intervención y no solo el orden.',
+    descripcion: 'P1 = el 10 % de municipios con mayor índice A·E·V·C. El resto se clasifica según su riesgo A·E·V (tercil superior = alto) frente a su capacidad de respuesta (bajo la mediana = baja). Orienta el TIPO de intervención y no solo el orden.',
     estadisticas: [
-      { label: 'P1 · Inversión urgente', value: '284', sub: 'riesgo alto + capacidad baja' },
-      { label: 'P2 · Acompañamiento técnico', value: '90', sub: 'riesgo alto + capacidad media/alta' },
-      { label: 'P3 · Fortalecimiento institucional', value: '277', sub: 'riesgo moderado + capacidad baja' },
-      { label: 'P4 · Monitoreo', value: '471', sub: '' },
+      { label: 'P1 · Inversión urgente', value: '112', sub: '10 % superior · 3,4 M hab.' },
+      { label: 'P2 · Acompañamiento técnico', value: '94', sub: 'riesgo alto + capacidad media/alta' },
+      { label: 'P3 · Fortalecimiento institucional', value: '449', sub: 'capacidad baja' },
+      { label: 'P4 · Monitoreo', value: '467', sub: '' },
     ],
     hallazgos: [
-      'El 79 % de los municipios en P1 se mantiene en P1 en al menos el 80 % de las simulaciones con pesos aleatorios: es un grupo robusto.',
-      'P1 coincide con la Mojana, el Pacífico, la Orinoquía y la Amazonía, donde la emergencia recurrente se suma a la baja capacidad institucional.',
+      '83 de los 112 municipios en P1 siguen en el 10 % superior en al menos el 80 % de 500 simulaciones (pesos + ruido de reporte): son la prioridad robusta. La ficha de cada municipio muestra su probabilidad.',
+      'P1 se concentra en Chocó (25), Bolívar (23), Magdalena (12), Córdoba (9) y Sucre (7): La Mojana, la Depresión Momposina y el Pacífico. Antes eran 284 municipios (25 % del país), demasiados para priorizar.',
       'P2 (riesgo alto con capacidad) agrupa capitales y municipios andinos donde el instrumento clave es el POT con estudios de riesgo detallados.',
     ],
     metodologia: [
-      { label: 'Riesgo alto', value: 'R ≥ percentil 66,7' },
+      { label: 'P1', value: 'Puesto ≤ 112', sub: '10 % superior del índice v2' },
+      { label: 'Riesgo alto', value: 'A·E·V ≥ percentil 66,7' },
       { label: 'Capacidad baja', value: 'C < mediana', sub: 'MDM 45 % + TCNCC 30 % + acceso a hospital 25 %' },
     ],
     fuentes: [{ titulo: 'Metodología — docs/METODOLOGIA.md (sección 3)', url: null }],
@@ -344,7 +349,7 @@ const CONTENIDO = {
 }
 
 // ── Componente principal ──────────────────────────────────────────────────────
-export default function PanelAnalisis({ riesgoActivo }) {
+export default function PanelAnalisis({ riesgoActivo, geojson }) {
   const tipoInfo = TIPOS_RIESGO[riesgoActivo]
   const accentColor = SCALE_ARRAYS[riesgoActivo]?.[3] ?? 'var(--text-secondary)'
   const contenido = CONTENIDO[riesgoActivo] ?? CONTENIDO.riesgo_compuesto
@@ -354,6 +359,8 @@ export default function PanelAnalisis({ riesgoActivo }) {
     estadisticas: true,
     hallazgos: true,
     incertidumbre: true,
+    perfiles: false,
+    escenarios: false,
     metodologia: false,
     fuentes: false,
   })
@@ -447,6 +454,14 @@ export default function PanelAnalisis({ riesgoActivo }) {
           onToggle={() => toggle('incertidumbre')}
         >
           <IncertidumbreRanking />
+        </Seccion>
+
+        <Seccion titulo="Perfil por departamento" icon={MapIcon} abierto={secciones.perfiles} onToggle={() => toggle('perfiles')}>
+          <PerfilesDepartamentos geojson={geojson} />
+        </Seccion>
+
+        <Seccion titulo="Prioridades con el clima futuro" icon={CloudSun} abierto={secciones.escenarios} onToggle={() => toggle('escenarios')}>
+          <TrayectoriaEscenarios geojson={geojson} />
         </Seccion>
 
         {/* Metodología */}

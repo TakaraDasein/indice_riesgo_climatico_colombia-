@@ -31,3 +31,12 @@ def test_indice_real_sin_sesgo_de_tamano():
     assert len(o) == 1122 and o.rank2.min() == 1
     assert abs(d.tasa_climaticos_eb.corr(d.pob_2025, method="spearman")) < 0.2
     assert o[["A", "E", "V", "C"]].apply(lambda s: s.between(0, 1).all()).all()
+
+
+def test_clasificacion_p1_es_el_10_por_ciento():
+    d = v2.preparar(v2.cargar())
+    o = v2.calcular(d)
+    c = v2.clasificar(o)
+    assert (c == 1).sum() == 112
+    assert set(c.unique()) == {1, 2, 3, 4}
+    assert (o.rank2[c == 1] <= 112).all()

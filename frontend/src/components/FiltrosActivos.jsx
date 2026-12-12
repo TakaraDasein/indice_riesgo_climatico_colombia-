@@ -35,9 +35,7 @@ export default function FiltrosActivos({
   const rangoActivo = filtros?.rango &&
     (filtros.rango[0] > 0 || filtros.rango[1] < 5)
 
-  const nivelesActivos = filtros?.niveles?.length > 0
-    ? filtros.niveles
-    : []
+  const nivelesActivos = useMemo(() => filtros?.niveles?.length > 0 ? filtros.niveles : [], [filtros])
 
   const panelActivo = panelSelection && panelSelection.size > 0
 
@@ -81,7 +79,7 @@ export default function FiltrosActivos({
     }).length
 
     return { count, total }
-  }, [geojson, filtros, departamentoFiltro, riesgoActivo, panelSelection, hayChips, tipoInfo, rangoActivo, nivelesActivos, panelActivo])
+  }, [geojson, filtros, departamentoFiltro, panelSelection, hayChips, tipoInfo, rangoActivo, nivelesActivos, panelActivo])
 
   if (!hayChips) {
     // Solo mostrar contador pasivo cuando no hay filtros

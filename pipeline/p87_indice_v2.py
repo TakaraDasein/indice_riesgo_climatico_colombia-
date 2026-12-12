@@ -65,12 +65,22 @@ COMPONENTES = {
 }
 PESOS_DIM = {"A": 0.25, "E": 0.25, "V": 0.25, "L": 0.25}  # L = 1 − C (falta de capacidad)
 N_SIM = 500
+CAMPOS_V1 = ["A", "E", "V", "C", "R", "R_aj", "ranking_nacional", "cuadrante", "componente_dominante",
+             "idx_aevc_2040", "cuadrante_2040", "ranking_nacional_2040",
+             "idx_aevc_2100", "cuadrante_2100", "ranking_nacional_2100", "delta_rank_2100"]
+CUADRANTES = {1: "Prioridad 1 · Inversión urgente", 2: "Prioridad 2 · Acompañamiento técnico",
+              3: "Prioridad 3 · Fortalecimiento institucional", 4: "Prioridad 4 · Monitoreo"}
+NIVEL_CUAD = {1: "Muy Alto", 2: "Alto", 3: "Medio", 4: "Bajo"}
+DOMINANTE = {"A": ("Amenaza", "A"), "E": ("Exposición", "E"), "V": ("Vulnerabilidad", "V"), "L": ("Baja capacidad", "C")}
 SEED = 42
 
 
 def cargar() -> pd.DataFrame:
     g = json.loads(GEOJSON.read_text(encoding="utf-8"))
     d = pd.DataFrame([f["properties"] for f in g["features"]])
+    for k in CAMPOS_V1:  # si v2 ya se publicó, las métricas comparan contra el v1 original
+        if f"{k}_v1" in d:
+            d[k] = d[f"{k}_v1"]
     d["mm_pct_alta_muy_alta"] = d.mm_pct_alta + d.mm_pct_muy_alta
     d["pct_inundada_max"] = d[["pct_inund_nina_2010", "pct_inund_nina_2020"]].max(axis=1)
     d["log_pob_2025"] = np.log10(d.pob_2025.where(d.pob_2025 > 0))
@@ -167,6 +177,104 @@ def montecarlo(d: pd.DataFrame, n=N_SIM, seed=SEED) -> pd.DataFrame:
     })
 
 
+def nivel(v) -> str:
+    if v is None or pd.isna(v) or v == 0:
+        return "Sin datos"
+    return "Bajo" if v <= 1 else "Medio" if v <= 2.5 else "Alto" if v <= 4 else "Muy Alto"
+
+
+def clasificar(o: pd.DataFrame) -> pd.Series:
+    """Cuadrantes v2 (deben coincidir con frontend/src/utils/indiceAEVC.js).
+
+    P1 = 10 % superior de R2 (112 municipios; antes 284 con el corte R ≥ p66 ∧ C < mediana).
+    P2 = resto con riesgo A·E·V alto (≥ p66,7) y capacidad ≥ mediana.
+    P3 = resto con capacidad < mediana.  P4 = resto.
+    """
+    raev = np.exp((np.log(o.A.clip(1e-3)) + np.log(o.E.clip(1e-3)) + np.log(o.V.clip(1e-3))) / 3)
+    p1 = o.rank2 <= round(len(o) * 0.10)
+    alto, baja = raev >= raev.quantile(2 / 3), o.C < o.C.median()
+    return pd.Series(np.select([p1, alto & ~baja, baja], [1, 2, 3], 4), index=o.index)
+
+
+def escenario(d: pd.DataFrame, base: pd.DataFrame, s: str) -> pd.DataFrame:
+    """Escenario climático: desplaza A (v2) en lo que cambia A en p88 y re-clasifica."""
+    o = base.copy()
+    o["A"] = (base.A + (d[f"A_{s}"] - d.A)).clip(0, 1).fillna(base.A)
+    sw = sum(PESOS_DIM.values())
+    o["R2"] = np.exp(sum(PESOS_DIM[k] * np.log(o[k].clip(1e-3)) for k in PESOS_DIM) / sw)
+    o["rank2"] = o.R2.rank(ascending=False, method="min").astype(int)
+    o["cuad"] = clasificar(o)
+    o["idx"] = (o.R2.rank(pct=True) * 5).round(2)
+    return o
+
+
+def publicar(d: pd.DataFrame, o: pd.DataFrame):
+    """Escribe v2 como índice oficial en el GeoJSON y en los resúmenes del frontend."""
+    o = o.copy()
+    o["cuad"] = clasificar(o)
+    o["idx"] = (o.R2.rank(pct=True) * 5).round(2)
+    o["dom"] = o[["A", "E", "V", "L"]].idxmax(axis=1)
+    esc = {s: escenario(d, o, s) for s in ("2040", "2100") if f"A_{s}" in d}
+
+    g = json.loads(GEOJSON.read_text(encoding="utf-8"))
+    for i, f in enumerate(g["features"]):
+        p, r = f["properties"], o.iloc[i]
+        for k in CAMPOS_V1:
+            if f"{k}_v1" not in p and k in p:
+                p[f"{k}_v1"] = p[k]
+        c = int(r.cuad)
+        nom, cod = DOMINANTE[r.dom]
+        p.update({
+            "A": round(r.A, 4), "E": round(r.E, 4), "V": round(r.V, 4), "C": round(r.C, 4),
+            "R": round(r.R2, 4), "R_aj": round(r.R2, 4), "ranking_nacional": int(r.rank2),
+            "rank_p05": int(r.rank_p05), "rank_p95": int(r.rank_p95), "p_top10": float(r.p_top10),
+            "tasa_climaticos_eb": None if pd.isna(d.tasa_climaticos_eb.iat[i]) else round(float(d.tasa_climaticos_eb.iat[i]), 3),
+            "cuadrante": c, "cuadrante_nombre": CUADRANTES[c], "idx_cuadrante": float(5 - c), "nivel_cuadrante": NIVEL_CUAD[c],
+            "idx_triangulado": float(r.idx), "nivel_triangulado": nivel(r.idx),
+            "componente_dominante": nom, "dominante_cod": cod, "idx_dominante": float(r.idx), "nivel_dominante": nivel(r.idx),
+            "indice_version": 2,
+        })
+        for k in ("A", "E", "V", "C"):
+            v = round(float(r[k]) * 5, 2)
+            p[f"idx_comp_{k}"], p[f"nivel_comp_{k}"] = v, nivel(v)
+        for s, e in esc.items():
+            ri = e.iloc[i]
+            p[f"idx_aevc_{s}"], p[f"nivel_aevc_{s}"] = float(ri.idx), nivel(ri.idx)
+            p[f"cuadrante_{s}"], p[f"ranking_nacional_{s}"] = int(ri.cuad), int(ri.rank2)
+            p[f"A_{s}"] = round(float(ri.A), 4)
+        if "2100" in esc:
+            p["delta_rank_2100"] = int(r.rank2 - esc["2100"].rank2.iat[i])
+    GEOJSON.write_text(json.dumps(g, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # resumen por departamento (selector ilustrado)
+    x = o.assign(departamento=d.departamento, pob=d.pob_2025.fillna(0), dom_nom=o.dom.map(lambda k: DOMINANTE[k][0]))
+    res = [dict(departamento=dep, municipios=int(len(z)), **{f"p{k}": int((z.cuad == k).sum()) for k in (1, 2, 3, 4)},
+                pct_p1=round(float((z.cuad == 1).mean() * 100), 1), dominante=z.dom_nom.mode().iat[0],
+                poblacion=int(z.pob.sum()))
+           for dep, z in x.groupby("departamento")]
+    (GEOJSON.parent / "departamentos_resumen.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    print("[OK] v2 publicado en municipios.geojson + departamentos_resumen.json;",
+          o.cuad.value_counts().sort_index().to_dict())
+
+
+def actualizar_manifiesto():
+    """Mismo formato que p90_exportar.exportar_manifiesto (sin depender de geopandas)."""
+    import hashlib
+    from datetime import date
+    pub = GEOJSON.parents[1]
+    data = pub / "data"
+    archivos = []
+    for f in sorted([*data.rglob("*"), *(pub / "tiles").rglob("*"), *(pub / "fonts").rglob("*")]):
+        if f.is_file() and f.name != "manifest.json" and "series" not in f.parts:
+            archivos.append({"ruta": "/" + f.relative_to(pub).as_posix(), "bytes": f.stat().st_size,
+                             "sha256": hashlib.sha256(f.read_bytes()).hexdigest()[:16]})
+    man_f = data / "manifest.json"
+    man = json.loads(man_f.read_text(encoding="utf-8")) if man_f.exists() else {}
+    man.update(version=date.today().isoformat(), indice_version=2, total_bytes=sum(a["bytes"] for a in archivos),
+               series_municipales=len(list((data / "series").glob("*.json"))), archivos=archivos)
+    man_f.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def main():
     d = preparar(cargar())
     base = calcular(d)
@@ -222,6 +330,8 @@ def main():
          for r in top.itertuples()]
     REPORT.write_text("\n".join(md) + "\n", encoding="utf-8")
     print(json.dumps(met, indent=1))
+    publicar(d, o)
+    actualizar_manifiesto()
 
 
 if __name__ == "__main__":

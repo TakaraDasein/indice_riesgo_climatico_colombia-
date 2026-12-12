@@ -121,7 +121,7 @@ def validar(d: pd.DataFrame, o: pd.DataFrame) -> list[str]:
     md += ["## 1. Contraste con el índice oficial TCNCC 2017\n",
            f"Correlación de Spearman entre `R_aj` y el riesgo TCNCC: **ρ = {rho_tcncc:.2f}**.",
            "Se espera una correlación positiva pero no perfecta: la TCNCC pondera escenarios futuros y "
-           "este índice incorpora amenaza observada 2019–2024, incendios y exposición ecosistémica.\n"]
+           "este índice incorpora amenaza observada 2016–2026, incendios y exposición ecosistémica.\n"]
 
     # 1b) Contraste con INFORM Colombia (OCHA, con insumos PNUD/DNP/DANE), municipal
     inf_f = ROOT / "data" / "raw" / "hdx" / "resultados-inform.csv"
@@ -150,9 +150,9 @@ def validar(d: pd.DataFrame, o: pd.DataFrame) -> list[str]:
                for k, inds in COMPONENTES.items()}
     o_fis = calcular(d, sin_obs)
     ev = pd.read_parquet(WAREHOUSE / "eventos.parquet")
-    ev24 = ev[(ev.anio == 2025) & (ev.categoria != "no_climatico") & (ev.categoria != "geologico")]
-    n24 = d.divipola.map(ev24.groupby("divipola").size()).fillna(0)
-    afe24 = d.divipola.map(ev24.groupby("divipola").personas.sum()).fillna(0)
+    ev25 = ev[(ev.anio == 2025) & (ev.categoria != "no_climatico") & (ev.categoria != "geologico")]
+    n24 = d.divipola.map(ev25.groupby("divipola").size()).fillna(0)
+    afe24 = d.divipola.map(ev25.groupby("divipola").personas.sum()).fillna(0)
     rho_n = o_fis.A.corr(n24 / d.pob_2025, method="spearman")
     rho_a = o_fis.R.corr(afe24 / d.pob_2025, method="spearman")
     md += ["## 2. Validez predictiva (sin usar eventos UNGRD)\n",

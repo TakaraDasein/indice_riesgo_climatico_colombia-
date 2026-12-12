@@ -1,13 +1,13 @@
 {
- "version": "2026-11-27",
+ "version": "2026-12-12",
  "descripcion": "Base de datos estática de la plataforma. Se regenera con `make` y solo cambia cuando avanza el proyecto; el sitio no consulta servicios externos.",
- "total_bytes": 339280415,
+ "total_bytes": 340048805,
  "series_municipales": 1122,
  "archivos": [
   {
    "ruta": "/data/articulo.md",
-   "bytes": 22889,
-   "sha256": "defd360984e97823"
+   "bytes": 23876,
+   "sha256": "ac1c3d4e60d9cc95"
   },
   {
    "ruta": "/data/capas.json",
@@ -31,8 +31,8 @@
   },
   {
    "ruta": "/data/departamentos_resumen.json",
-   "bytes": 5032,
-   "sha256": "dbb8770b0eb3051f"
+   "bytes": 5035,
+   "sha256": "3bea6db041b04f91"
   },
   {
    "ruta": "/data/ecosistemas_riesgo.json",
@@ -43,6 +43,11 @@
    "ruta": "/data/fuentes.json",
    "bytes": 17661,
    "sha256": "791264f5d5dffa84"
+  },
+  {
+   "ruta": "/data/indice_v2.json",
+   "bytes": 271659,
+   "sha256": "bbdc0907eb5e2089"
   },
   {
    "ruta": "/data/leyendas/bosque.json",
@@ -76,8 +81,8 @@
   },
   {
    "ruta": "/data/municipios.geojson",
-   "bytes": 5646033,
-   "sha256": "9a766d2fe391c160"
+   "bytes": 6141774,
+   "sha256": "0b591429e6407535"
   },
   {
    "ruta": "/data/stats.json",
@@ -189,5 +194,6 @@
    "bytes": 851371,
    "sha256": "e26d60edea2c124e"
   }
- ]
+ ],
+ "indice_version": 2
 }

@@ -69,7 +69,7 @@ function ScatterTooltipContent({ active, payload }) {
 }
 
 // ─── Componente Scatter ──────────────────────────────────────────
-function TabScatter({ datos, riesgoActivo, municipioSeleccionado, onSelectMunicipio, departamentoFiltro, panelSelection, onPanelSelection }) {
+function TabScatter({ datos, riesgoActivo, municipioSeleccionado, onSelectMunicipio, panelSelection, onPanelSelection }) {
   const [xKey, setXKey] = useState('idx_riesgo_compuesto')
   const [yKey, setYKey] = useState('idx_ipm')
   // Local pending selection (before pushing upstream)
@@ -304,7 +304,7 @@ function BoxRow({ label, stats, maxVal, color, selected, onClick }) {
   )
 }
 
-function TabBoxPlot({ datos, panelSelection, onPanelSelection }) {
+function TabBoxPlot({ datos, onPanelSelection }) {
   const [campo, setCampo] = useState('idx_riesgo_compuesto')
   const [selectedDept, setSelectedDept] = useState(null)
 

@@ -13,6 +13,8 @@ export const PREGUNTAS = [
         ayuda: 'P1 invertir ya · P2 acompañar · P3 fortalecer la institución · P4 monitorear' },
       { id: 'indice', label: 'Índice', icono: 'IcColombia', riesgo: 'triangulado',
         ayuda: 'Índice A·E·V·C continuo (percentil nacional)' },
+      { id: 'bivariado', label: 'Riesgo × capacidad', icono: 'IcDominante', riesgo: 'bivariado',
+        ayuda: 'Rojo = riesgo alto · azul = capacidad baja · rosa brillante = ambos' },
     ],
   },
   {
@@ -67,5 +69,15 @@ export const PREGUNTAS = [
 
 export const VISTA_POR_ID = Object.fromEntries(PREGUNTAS.flatMap(p => p.vistas.map(v => [v.id, { ...v, pregunta: p.id }])))
 
+/**
+ * Paleta bivariada 3×3 [falta de capacidad][riesgo] para tema oscuro: ambos bajos = gris oscuro
+ * (se funde con el fondo); riesgo → rojo, falta de capacidad → azul; ambos altos = rosa brillante,
+ * la casilla de prioridad es la que más resalta.
+ */
+export const BIVARIADO = [
+  ['#3b3b3b', '#7d3d33', '#c8452f'],
+  ['#3e4c66', '#7a4e6c', '#c95a72'],
+  ['#5f86c8', '#9b74c4', '#f07aa8'],
+]
 export const COLOR_DOMINANTE = { A: '#c8452f', E: '#e0a050', V: '#a97bb5', C: '#6f86b0' }
 export const NOMBRE_DOMINANTE = { A: 'Amenaza', E: 'Exposición', V: 'Vulnerabilidad', C: 'Baja capacidad' }

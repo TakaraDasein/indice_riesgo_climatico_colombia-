@@ -9,8 +9,8 @@ import { PESOS_DEFECTO, esDefecto } from '../utils/indiceAEVC'
 const CONTROLES = [
   { k: 'A', label: 'Amenaza', min: 0, max: 3, step: 0.1, ayuda: 'Eventos UNGRD, SGC, inundaciones, incendios, sequía, tendencia térmica' },
   { k: 'E', label: 'Exposición', min: 0, max: 3, step: 0.1, ayuda: 'Población, población en zonas inundadas, ecosistemas, territorios étnicos' },
-  { k: 'V', label: 'Vulnerabilidad', min: 0, max: 3, step: 0.1, ayuda: 'IPM, ruralidad, sensibilidad TCNCC, déficit hídrico' },
-  { k: 'alfa', label: 'Efecto de la capacidad (α)', min: 0, max: 1, step: 0.05, ayuda: 'Cuánto reduce el riesgo una mayor capacidad (MDM + TCNCC)' },
+  { k: 'V', label: 'Vulnerabilidad', min: 0, max: 3, step: 0.1, ayuda: 'IPM, ruralidad, sensibilidad TCNCC' },
+  { k: 'L', label: 'Falta de capacidad', min: 0, max: 3, step: 0.1, ayuda: '1 − capacidad (desempeño municipal, capacidad adaptativa TCNCC, acceso a hospital)' },
 ]
 
 const ESCENARIOS = [
@@ -20,7 +20,7 @@ const ESCENARIOS = [
 ]
 
 export default function PanelPesos({ pesos, onCambio, escenario = 'actual', onEscenario }) {
-  const total = pesos.A + pesos.E + pesos.V || 1
+  const total = pesos.A + pesos.E + pesos.V + pesos.L || 1
   const [abierto, setAbierto] = useState(false)
   return (
     <div className={`panel-pesos ${abierto ? '' : 'plegado'}`}>
@@ -52,7 +52,7 @@ export default function PanelPesos({ pesos, onCambio, escenario = 'actual', onEs
           <div className="peso-etiqueta">
             <span>{c.label}</span>
             <span className="peso-valor">
-              {c.k === 'alfa' ? pesos.alfa.toFixed(2) : `${Math.round((pesos[c.k] / total) * 100)}%`}
+              {`${Math.round((pesos[c.k] / total) * 100)}%`}
             </span>
           </div>
           <input type="range" min={c.min} max={c.max} step={c.step} value={pesos[c.k]}
@@ -60,7 +60,7 @@ export default function PanelPesos({ pesos, onCambio, escenario = 'actual', onEs
         </div>
       ))}
       {abierto && escenario === 'actual' && <div className="panel-pesos-nota">
-        R = (A·E·V) ponderado · (1 − α·C). {esDefecto(pesos) ? 'Pesos por defecto (validados).' : 'Escenario personalizado: no es el índice oficial del sistema.'}
+        R = media geométrica ponderada de A, E, V y (1 − C) · P1 = 10 % superior. {esDefecto(pesos) ? 'Pesos por defecto (validados).' : 'Escenario personalizado: no es el índice oficial del sistema.'}
       </div>}
     </div>
   )

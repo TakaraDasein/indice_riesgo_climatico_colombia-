@@ -46,7 +46,7 @@ export default function Sidebar({
       pct: ((stats.niveles_riesgo[nivel] || 0) / total) * 100,
       color: NIVEL_COLORS_BY_RIESGO[riesgoActivo]?.[nivel] || '#4a4a4a',
     }))
-  }, [stats])
+  }, [stats, riesgoActivo])
 
   // Top 10 dinámico según riesgoActivo (calculado desde geojson)
   const topMunicipios = useMemo(() => {

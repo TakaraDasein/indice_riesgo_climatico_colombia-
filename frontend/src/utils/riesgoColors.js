@@ -6,6 +6,7 @@
 export const SCALE_ARRAYS = {
   riesgo_compuesto: ['#f0ede3', '#c8c4aa', '#9c9483', '#6b6050', '#413931'],
   triangulado:      ['#f5efe0', '#d4c49a', '#b4a070', '#7d6640', '#4a3820'],
+  bivariado:        ['#f5efe0', '#d4c49a', '#b4a070', '#7d6640', '#4a3820'],
   // Cuadrantes (categórico): Bajo=P4 Monitoreo, Medio=P3 Fortalecimiento, Alto=P2 Acompañamiento, Muy Alto=P1 Urgente
   cuadrante:        ['#8fa39a', '#6f86b0', '#e0a050', '#c8452f', '#7a2a1c'],
   inundacion:       ['#e8f5e0', '#cde6bd', '#9cac8b', '#5a8a60', '#2d4d35'],
@@ -180,6 +181,15 @@ export const TIPOS_RIESGO = {
     color: '#e8804a',
     scale: SCALE_ARRAYS.calentamiento_2100,
     description: 'Aumento proyectado de la temperatura media (°C) en 2071–2100 frente a 1971–2000 — IDEAM, escenario multimodelo',
+  },
+  bivariado: {
+    label: 'Riesgo × falta de capacidad',
+    icon: 'Target',
+    field: 'idx_triangulado',
+    nivel: 'nivel_triangulado',
+    color: '#c8452f',
+    scale: SCALE_ARRAYS.bivariado,
+    description: 'Mapa bivariado 3×3: terciles del riesgo A·E·V frente a terciles de la falta de capacidad (1 − C)',
   },
   cuadrante: {
     label: 'Cuadrante de Prioridad',

@@ -54,6 +54,36 @@ const ACCION_CUAD = {
   3: 'Riesgo moderado con baja capacidad: fortalecimiento institucional (CMGRD, planeación, sistemas de alerta).',
   4: 'Riesgo moderado y capacidad suficiente: monitoreo y prevención.',
 }
+/** Puesto nacional con su intervalo de 90 % (500 simulaciones, p87_indice_v2.py) */
+function IntervaloPuesto({ m }) {
+  const N = 1122, W = 300, x = r => 6 + ((r - 1) / (N - 1)) * (W - 12)
+  const pct = Math.round((m.p_top10 ?? 0) * 100)
+  const robusto = pct >= 80
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-secondary)' }}>
+        <span>Puesto nacional e intervalo 90 %</span>
+        <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>#{m.ranking_nacional} ({m.rank_p05}–{m.rank_p95})</span>
+      </div>
+      <svg viewBox={`0 0 ${W} 26`} width="100%" role="img"
+        aria-label={`Puesto ${m.ranking_nacional}, intervalo ${m.rank_p05} a ${m.rank_p95} de ${N}`}>
+        <rect x={6} y={11} width={W - 12} height={4} rx={2} fill="var(--bg-elevated)" />
+        <rect x={6} y={8} width={x(112) - 6} height={10} rx={2} fill="#c8452f" opacity={0.15} />
+        <line x1={x(112)} x2={x(112)} y1={5} y2={21} stroke="var(--text-muted)" strokeDasharray="2 2" />
+        <line x1={x(m.rank_p05)} x2={x(m.rank_p95)} y1={13} y2={13} stroke="var(--text-primary)" strokeWidth={2} strokeLinecap="round" />
+        <circle cx={x(m.ranking_nacional)} cy={13} r={4.5} fill="#c8452f" stroke="var(--bg-surface)" strokeWidth={2} />
+        <text x={6} y={26} fontSize={8} fill="var(--text-disabled)">1</text>
+        <text x={x(112) + 3} y={26} fontSize={8} fill="var(--text-disabled)">top 10 %</text>
+        <text x={W - 6} y={26} fontSize={8} fill="var(--text-disabled)" textAnchor="end">{N}</text>
+      </svg>
+      <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+        Probabilidad de estar en el 10 % superior: <b style={{ color: 'var(--text-primary)' }}>{pct} %</b>
+        {robusto ? ' · prioridad robusta' : m.cuadrante === 1 ? ' · prioridad sensible a los supuestos' : ''}
+      </div>
+    </div>
+  )
+}
+
 function BloquePrioridad({ m }) {
   const comps = [
     { k: 'A', label: 'Amenaza', v: m.A, col: '#c8452f' },
@@ -72,6 +102,7 @@ function BloquePrioridad({ m }) {
           {m.n_imputados > 0 && <> · {m.n_imputados} indicador(es) imputado(s)</>}
         </div>
       </div>
+      {m.rank_p05 != null && <IntervaloPuesto m={m} />}
       {comps.map(x => (
         <div key={x.k}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-secondary)' }}>
@@ -84,7 +115,7 @@ function BloquePrioridad({ m }) {
         </div>
       ))}
       <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.4 }}>
-        Percentil nacional (0–100) de cada componente. Riesgo = media geométrica de A, E y V, ajustada por capacidad.
+        Percentil nacional (0–100) de cada componente. Riesgo = media geométrica de A, E, V y falta de capacidad (1 − C).
         Metodología: docs/METODOLOGIA.md
       </div>
     </div>
@@ -408,7 +439,6 @@ function TablaDatosModal({ municipio, onClose }) {
 export default function FichaMunicipio({
   municipio,
   onClose,
-  riesgoActivo,
   geojson,
   municipiosComparar = [],
   onToggleComparar,
@@ -434,7 +464,7 @@ export default function FichaMunicipio({
 
   // Carga serie temporal cuando cambia el municipio
   useEffect(() => {
-    if (!municipio?.cod_municipio) { setSerieTemporal([]); return }
+    if (!municipio?.cod_municipio) return
     const cod = String(municipio.cod_municipio).padStart(5, '0')
     fetch(`/data/series/${cod}.json`)
       .then(r => r.json())
@@ -478,7 +508,7 @@ export default function FichaMunicipio({
   // Datos para RadarChart
   const radarData = useMemo(() => {
     if (!municipio) return []
-    return Object.entries(TIPOS_RIESGO).map(([key, info]) => ({
+    return Object.entries(TIPOS_RIESGO).map(([, info]) => ({
       subject: info.label.replace('Riesgo ', '').replace('Vientos/', 'Vientos/\n'),
       value: Number(municipio[info.field] || 0),
       fullMark: 5,
@@ -529,7 +559,7 @@ export default function FichaMunicipio({
   // Datos radar multi-municipio
   const multiRadarData = useMemo(() => {
     if (compareMusnisAll.length < 2) return null
-    return Object.entries(TIPOS_RIESGO).map(([key, info]) => {
+    return Object.entries(TIPOS_RIESGO).map(([, info]) => {
       const row = {
         subject: info.label.replace('Riesgo ', '').replace(' Compuesto', ' Comp.'),
         fullMark: 5,

@@ -8,6 +8,8 @@
 
 **Versión:** base de datos estática v2026-11-27 · código y datos reproducibles con `make` en el repositorio del proyecto.
 
+> **Actualización v2 (diciembre de 2026).** Tras una auditoría metodológica ([docs/AUDITORIA.md](https://github.com/TakaraDasein/indice_riesgo_climatico_colombia-/blob/master/docs/AUDITORIA.md)) el índice oficial es la versión 2. Hay tres cambios: (1) las emergencias se miden como razón observado/esperado según población y área, suavizada con Bayes empírico, lo que elimina el sesgo hacia municipios poco poblados (ρ con la población −0,55 → 0,06); (2) la falta de capacidad es una cuarta dimensión de la media geométrica; (3) cada puesto se publica con su intervalo de 90 %. **Prioridad 1 pasa de 284 a 112 municipios** (10 % superior); 83 son robustos (P ≥ 0,8 en 500 simulaciones). En validación fuera de muestra (2019–2021 → 2022), la medida v2 anticipa mejor el exceso de emergencias que la tasa por habitante (ρ 0,53 frente a 0,38; AUC 0,82 frente a 0,75). Las cifras del cuerpo del artículo corresponden a la versión 1 y se conservan como registro.
+
 ---
 
 ## Resumen

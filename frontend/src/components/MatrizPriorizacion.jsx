@@ -1,6 +1,7 @@
 /**
  * Matriz de priorización: Riesgo (A·E·V, eje Y) vs. Capacidad de respuesta (eje X).
- * Líneas de corte idénticas a p85_indice.py: R ≥ p66,7 (riesgo alto) y C < mediana (capacidad baja).
+ * Eje Y = riesgo A·E·V (media geométrica, sin capacidad). Líneas de corte de p87_indice_v2.py:
+ * A·E·V ≥ p66,7 y C < mediana. P1 (rojo) = 10 % superior del índice v2, que incluye la falta de capacidad.
  * Clic en un punto → ficha. Clic en un cuadrante → filtra esos municipios en el mapa.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -13,7 +14,8 @@ export default function MatrizPriorizacion({ datos, onSelectMunicipio, municipio
   const ref = useRef(null)
   const svgRef = useRef(null)
   const [tam, setTam] = useState({ w: 600, h: 260 })
-  const puntos = useMemo(() => datos.filter(d => d.R != null && d.C != null), [datos])
+  const puntos = useMemo(() => datos.filter(d => d.A != null && d.E != null && d.V != null && d.C != null)
+    .map(d => ({ ...d, R: Math.cbrt(Math.max(d.A, 1e-3) * Math.max(d.E, 1e-3) * Math.max(d.V, 1e-3)) })), [datos])
   const cortes = useMemo(() => {
     const R = puntos.map(p => p.R).sort(d3.ascending), C = puntos.map(p => p.C).sort(d3.ascending)
     return { r: d3.quantileSorted(R, 2 / 3), c: d3.quantileSorted(C, 0.5) }
