@@ -1,9 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import {
   ChevronDown, ChevronUp, BarChart2, BookOpen, FlaskConical, Database,
-  TrendingUp, AlertTriangle, Info,
+  TrendingUp, AlertTriangle, Info, Target,
 } from 'lucide-react'
 import { TIPOS_RIESGO, SCALE_ARRAYS } from '../utils/riesgoColors'
+import IncertidumbreRanking from './IncertidumbreRanking'
 
 // ── Sección colapsable interna ────────────────────────────────────────────────
 function Seccion({ titulo, icon: Icon, abierto, onToggle, children }) {
@@ -352,6 +353,7 @@ export default function PanelAnalisis({ riesgoActivo }) {
     descripcion: true,
     estadisticas: true,
     hallazgos: true,
+    incertidumbre: true,
     metodologia: false,
     fuentes: false,
   })
@@ -435,6 +437,16 @@ export default function PanelAnalisis({ riesgoActivo }) {
               <Hallazgo key={i}>{h}</Hallazgo>
             ))}
           </div>
+        </Seccion>
+
+        {/* Incertidumbre del ranking (índice v2) */}
+        <Seccion
+          titulo="¿Qué tan seguro es el ranking?"
+          icon={Target}
+          abierto={secciones.incertidumbre}
+          onToggle={() => toggle('incertidumbre')}
+        >
+          <IncertidumbreRanking />
         </Seccion>
 
         {/* Metodología */}

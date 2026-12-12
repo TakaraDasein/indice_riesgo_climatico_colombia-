@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 W  := data/warehouse
 
-.PHONY: all setup clean-warehouse validar capas exportar cache-raster lineatiempo ecosistemas estadisticas actualizar
+.PHONY: indice-v2 test all setup clean-warehouse validar capas exportar cache-raster lineatiempo ecosistemas estadisticas actualizar
 
-all: $(W)/indicadores.parquet validar cache-raster lineatiempo ecosistemas estadisticas exportar
+all: $(W)/indicadores.parquet validar cache-raster lineatiempo ecosistemas estadisticas exportar indice-v2
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -84,3 +84,11 @@ actualizar:
 # es reanudable y luego solo empaqueta lo ya descargado.
 cache-raster:
 	$(PY) pipeline/p95_cache_raster.py
+
+# ── Auditoría 2026-12: índice v2 (sesgo de tamaño corregido + incertidumbre) ──
+# Lee el GeoJSON exportado: corre después de `exportar`.
+indice-v2: frontend/public/data/municipios.geojson pipeline/p87_indice_v2.py
+	$(PY) pipeline/p87_indice_v2.py
+
+test:
+	$(PY) -m pytest -q tests

@@ -120,3 +120,21 @@ export const IcPoblacion = p => (
 export const IcColombia = p => (
   <svg {...F(p)}><path {...T} d="M11 3 L19 5 L21 10 L27 12 L28 19 L23 24 L22 29 L17 26 L13 28 L9 22 L4 19 L6 12 L5 7 Z" /></svg>
 )
+
+/** ¿Qué tan seguro es el puesto? — dado con barras de intervalo */
+export function IlIncertidumbre({ acento = '#c8452f', ...p }) {
+  return (
+    <svg viewBox="0 0 64 64" {...p}>
+      <rect x="6" y="8" width="22" height="22" rx="4" {...T} opacity=".6" transform="rotate(-10 17 19)" />
+      <circle cx="13" cy="15" r="1.6" fill="currentColor" opacity=".6" />
+      <circle cx="21" cy="23" r="1.6" fill="currentColor" opacity=".6" />
+      <path {...T} d="M36 16 H58 M40 28 H54 M34 40 H60 M42 52 H50" opacity=".35" />
+      <path {...T} d="M36 13 V19 M58 13 V19 M34 37 V43 M60 37 V43" opacity=".35" />
+      <circle cx="46" cy="16" r="3" fill={acento} />
+      <circle cx="47" cy="28" r="3" fill={acento} />
+      <circle cx="45" cy="40" r="3" fill="currentColor" opacity=".7" />
+      <circle cx="46" cy="52" r="3" fill="currentColor" opacity=".7" />
+      <path {...T} d="M8 48 Q16 36 24 48 T40 48" stroke={acento} opacity=".8" />
+    </svg>
+  )
+}

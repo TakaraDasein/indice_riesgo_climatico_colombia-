@@ -19,7 +19,7 @@ Plataforma web interactiva para explorar los riesgos climáticos de los **1.122 
 
 Herramienta de **priorización territorial para la adaptación climática**: identificar qué municipios combinan alta amenaza climática, alta exposición ecosistémica y poblacional, y baja capacidad de respuesta, para orientar inversión y planificación (PMGRD, POT, proyectos de adaptación, financiamiento climático).
 
-> En transformación. Ver [docs/PLAN_TRANSFORMACION.md](docs/PLAN_TRANSFORMACION.md) y la [bitácora](docs/BITACORA.md).
+> En transformación. Ver [docs/PLAN_TRANSFORMACION.md](docs/PLAN_TRANSFORMACION.md), la [bitácora](docs/BITACORA.md) y la [auditoría de diciembre de 2026](docs/AUDITORIA.md) (índice v2 con corrección del sesgo de tamaño e incertidumbre del ranking).
 
 ## Pipeline de datos
 
