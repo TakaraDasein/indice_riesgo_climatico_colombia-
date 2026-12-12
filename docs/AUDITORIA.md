@@ -40,7 +40,7 @@ paralelo (`pipeline/p87_indice_v2.py`) que no reemplaza el v1 hasta que se revis
 
 | # | Hallazgo | Sev. | Acción |
 |---|---|---|---|
-| 3.1 | El README menciona `.github/workflows/actualizar-datos.yml`, pero **no existe**. | 🟠 | ✅ Añadido `ci.yml` (tests + build). El workflow de actualización mensual sigue pendiente |
+| 3.1 | El README menciona `.github/workflows/actualizar-datos.yml`, pero **no existe**. | 🟠 | ✅ CI listo en `docs/ci/ci.yml` (tests + build): moverlo a `.github/workflows/` desde una cuenta con permiso `workflow`. El workflow de actualización mensual sigue pendiente |
 | 3.2 | **No había ninguna prueba automatizada.** | 🔴 | ✅ `tests/test_indice_v2.py` (GLM, contracción EB, ausencia de sesgo en los datos reales) + `make test` |
 | 3.3 | Repositorio de **671 MB**: hay ~330 MB de `.pmtiles` y ~6 MB de GeoJSON versionados en git. Cada actualización infla el historial. | 🟠 | Mover los tiles a un bucket (R2/S3) con `VITE_TILES_BASE`, que ya está previsto, o usar git LFS |
 | 3.4 | `scripts/legacy/` y `data/processed/*.csv` duplican salidas del pipeline nuevo. | 🟡 | Retirarlos (la Fase 2 ya lo prevé) |
